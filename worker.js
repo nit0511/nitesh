@@ -1,13 +1,5 @@
 export default {
   async fetch(request, env, ctx) {
-    // Only allow POST requests
-    if (request.method !== "POST") {
-      return new Response(JSON.stringify({ error: "Method not allowed" }), {
-        status: 405,
-        headers: { "Content-Type": "application/json" }
-      });
-    }
-
     // CORS headers
     const corsHeaders = {
       "Access-Control-Allow-Origin": "*",
@@ -15,9 +7,17 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
-    // Handle CORS preflight
+    // Handle CORS preflight FIRST (before method check)
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders });
+    }
+
+    // Only allow POST requests
+    if (request.method !== "POST") {
+      return new Response(JSON.stringify({ error: "Method not allowed" }), {
+        status: 405,
+        headers: { "Content-Type": "application/json", ...corsHeaders }
+      });
     }
 
     try {
