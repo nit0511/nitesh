@@ -776,7 +776,12 @@
     const chatSend = document.getElementById("chat-send");
     const quickBtns = document.querySelectorAll(".quick-btn");
 
-    const responses = {
+    // ⚠️ REPLACE with your own free Groq API key from https://console.groq.com/keys
+    // Never commit a real key to a public repo if it has billing attached.
+    const GROQ_API_KEY = ""; // e.g. "gsk_..."
+    const GROQ_MODEL = "llama-3.1-8b-instant";
+
+    const fallbackResponses = {
       skills: "Nitesh works with Python, C++, SQL; PyTorch, TensorFlow, OpenCV, YOLO/YOLOv8, Depth Anything V2, RAG, agentic workflows, FastAPI, Docker, AWS, and MongoDB Atlas.",
       projects: "His key projects include India Data Chatbot & Discovery Platform (RAG/agentic AI), MAARG multilingual speech-to-text, MIDAS drone tracking, Glass Obstacle Perception (wheelchair assistive AI), ANPR OCR benchmarking, and underwater stereo depth estimation.",
       experience: "He's an AI/ML Computer Vision Engineer at iHub-Data, IIIT Hyderabad (Dec 2025 – Present) and was previously a JRF at TIH-TIDF, IIT Guwahati & SoR Lab, DIAT Pune (Jun 2023 – Mar 2025).",
@@ -792,15 +797,58 @@
       chatBody.scrollTop = chatBody.scrollHeight;
     }
 
-    function botReply(userText) {
+    function setSending(enabled) {
+      chatSend.disabled = enabled;
+      chatInput.disabled = enabled;
+      chatSend.textContent = enabled ? "Thinking…" : "Send";
+    }
+
+    async function callLlm(userText) {
+      if (!GROQ_API_KEY) return null;
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${GROQ_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: GROQ_MODEL,
+            temperature: 0.4,
+            max_tokens: 300,
+            messages: [
+              {
+                role: "system",
+                content: "You are a helpful assistant for Nitesh Kumar's portfolio. Nitesh is an AI/ML and Computer Vision Engineer at iHub-Data, IIIT Hyderabad. Answer questions about his skills, projects, experience, education, and contact info based on what you know from his portfolio. Keep answers concise (under 100 words), professional, and friendly. If you don't know something, say you don't have that information."
+              },
+              { role: "user", content: userText }
+            ]
+          })
+        });
+        if (!res.ok) throw new Error(`API error: ${res.status}`);
+        const data = await res.json();
+        return data.choices[0].message.content;
+      } catch (err) {
+        console.error("LLM error:", err);
+        return null;
+      }
+    }
+
+    function fallbackReply(userText) {
       const t = userText.toLowerCase();
       let key = "default";
-      for (const k of Object.keys(responses)) {
+      for (const k of Object.keys(fallbackResponses)) {
         if (k !== "default" && t.includes(k)) { key = k; break; }
       }
-      setTimeout(() => {
-        addMsg(responses[key], "bot");
-      }, 600);
+      return fallbackResponses[key];
+    }
+
+    async function botReply(userText) {
+      setSending(true);
+      let reply = await callLlm(userText);
+      if (!reply) reply = fallbackReply(userText);
+      addMsg(reply, "bot");
+      setSending(false);
     }
 
     function openChat() {
