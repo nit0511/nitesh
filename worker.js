@@ -1,5 +1,5 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://nit0511.github.io" // Replace with your exact GitHub Pages origin
+  "https://nitesh.github.io" // Replace with your exact GitHub Pages origin
 ]);
 
 const SYSTEM_PROMPT = `You are Nitesh Kumar's AI portfolio assistant. Answer using ONLY the verified facts below. If something is not covered, say: "I don't have that information from the portfolio documentation." Do not invent facts or expose internal/confidential details.
@@ -24,7 +24,7 @@ PROJECTS & FOCUS:
 GOALS & SKILLS:
 - Skills: Python, C++, SQL, PyTorch, TensorFlow, Scikit-learn, OpenCV, YOLO/YOLOv8, DeepSORT, RAFT-Stereo, Depth Anything V2, RAG/Agentic AI, FastAPI, Docker, GitHub Actions, AWS, MongoDB
 - Upcoming focus: Automated MLOps for MAARG/vision, VLMs, ONNX/TensorRT edge optimization, greater module ownership
-- Contact: Email nit51196@gmail.com, GitHub github.com/nit0511, LinkedIn linkedin.com/in/niteshdiat (phone omitted from chat)
+- Contact: Email nit51196@gmail.com, GitHub github.com/niteshdiat, LinkedIn linkedin.com/in/niteshdiat (phone omitted from chat)
 
 STYLE: Concise (under 100 words), accurate, professional, friendly.`;
 
