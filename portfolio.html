@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portfolio of Nitesh Kumar — Applied AI Engineer specializing in computer vision, machine learning, deep learning and agentic AI." />
+  <title>Nitesh Kumar | Applied AI Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:#2563eb; --primary-dark:#1d4ed8; --ink:#0f172a;
+      --muted:#64748b; --line:#e2e8f0; --surface:#f8fafc; --white:#fff;
+      --radius:16px; --shadow:0 12px 35px rgba(15,23,42,.07);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;scroll-padding-top:84px}
+    body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--white);line-height:1.7}
+    a{color:inherit;text-decoration:none}
+    .container{width:min(1100px,calc(100% - 40px));margin:auto}
+    header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    nav{height:72px;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-weight:800;font-size:1.25rem;color:var(--primary)}
+    .nav-links{display:flex;gap:25px;align-items:center}
+    .nav-links a{font-size:.9rem;color:var(--muted);font-weight:600}
+    .nav-links a:hover{color:var(--primary)}
+    .hero{padding:105px 0 90px;background:radial-gradient(circle at 85% 15%,#dbeafe 0,transparent 28%),linear-gradient(180deg,#f8fbff,#fff)}
+    .eyebrow{display:inline-block;color:var(--primary);font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+    h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.08;letter-spacing:-.055em;margin-bottom:22px}
+    h1 span{color:var(--primary)}
+    .hero p{max-width:760px;color:var(--muted);font-size:1.15rem;margin-bottom:30px}
+    .actions{display:flex;gap:13px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 21px;border-radius:9px;font-weight:700;font-size:.92rem;border:1px solid var(--primary);transition:.2s}
+    .btn.primary{background:var(--primary);color:white}.btn.primary:hover{background:var(--primary-dark)}
+    .btn.secondary{color:var(--primary);background:white}.btn.secondary:hover{background:#eff6ff}
+    .section{padding:78px 0}
+    .section.alt{background:var(--surface)}
+    .section-head{margin-bottom:36px}
+    .section-head h2{font-size:2rem;letter-spacing:-.035em;margin-bottom:8px}
+    .section-head p{color:var(--muted);max-width:760px}
+    .about-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:start}
+    .panel,.card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:25px}
+    .panel p{color:var(--muted);margin-bottom:15px}
+    .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
+    .chip,.tag{display:inline-block;border-radius:7px;padding:6px 10px;font-size:.8rem;font-weight:600;background:#eff6ff;color:#1d4ed8}
+    .quick-facts{display:grid;gap:14px}
+    .fact{padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:white}
+    .fact strong{display:block;font-size:.82rem;color:var(--muted);margin-bottom:3px}
+    .fact span{font-weight:600}
+    .timeline{display:grid;gap:20px}
+    .role{border-left:3px solid #bfdbfe;padding:2px 0 4px 22px}
+    .role h3{font-size:1.15rem}.role .meta{color:var(--primary);font-weight:600;font-size:.9rem;margin:3px 0 12px}
+    ul.clean{padding-left:19px;color:var(--muted)}ul.clean li{margin:7px 0}
+    .project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    .project-card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column}
+    .project-card h3{font-size:1.08rem;line-height:1.4;margin:13px 0 9px}
+    .project-card p{color:var(--muted);font-size:.92rem;margin-bottom:14px}
+    .project-card ul{padding-left:18px;color:var(--muted);font-size:.88rem;margin:0 0 14px}
+    .project-card li{margin:5px 0}
+    .project-card .chips{margin-top:auto;padding-top:10px}
+    .skills-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+    .skill-card{background:white;border:1px solid var(--line);border-radius:14px;padding:21px}
+    .skill-card h3{font-size:1rem;margin-bottom:10px}.skill-card p{font-size:.9rem;color:var(--muted)}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .two-col h3{margin-bottom:12px}.two-col p,.two-col li{color:var(--muted);font-size:.92rem}
+    .education-item{padding:15px 0;border-bottom:1px solid var(--line)}.education-item:last-child{border:0}
+    .education-item strong{display:block}.education-item span{color:var(--muted);font-size:.9rem}
+    .contact-box{text-align:center;background:#eff6ff;border:1px solid #dbeafe;border-radius:20px;padding:42px 24px}
+    .contact-box p{color:var(--muted);margin:8px 0 22px}
+    .contact-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-weight:700;color:var(--primary)}
+    footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);text-align:center;font-size:.85rem}
+    @media(max-width:800px){.nav-links{gap:13px}.nav-links a{font-size:.8rem}.about-grid{grid-template-columns:1fr}.skills-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:600px){.nav-links{display:none}.hero{padding:76px 0 65px}.section{padding:58px 0}.project-grid,.skills-grid,.two-col{grid-template-columns:1fr}.container{width:min(100% - 30px,1100px)}}
+  </style>
+</head>
+<body>
+<header>
+  <nav class="container">
+    <a class="logo" href="#top">Nitesh Kumar<span>.</span></a>
+    <div class="nav-links">
+      <a href="#about">About</a><a href="#experience">Experience</a><a href="#projects">Projects</a>
+      <a href="#skills">Skills</a><a href="#education">Education</a><a href="#contact">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Applied AI Engineer · Computer Vision · Agentic AI</span>
+      <h1>Building practical <span>AI solutions</span><br>for real-world problems.</h1>
+      <p>I’m Nitesh Kumar, an Applied AI Engineer working across computer vision, machine learning, deep learning and agentic AI. I enjoy turning research ideas into practical systems through experimentation, careful evaluation and collaborative engineering.</p>
+      <div class="actions">
+        <a class="btn primary" href="#projects">Explore Projects</a>
+        <a class="btn secondary" href="Nitesh_Resume_AI_ML_04_Dec_2026.pdf" target="_blank" rel="noopener">Download Resume ↗</a>
+        <a class="btn secondary" href="#contact">Get in Touch</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <div class="container">
+      <div class="section-head"><h2>About Me</h2><p>Applied AI engineering grounded in research, experimentation and real-world problem solving.</p></div>
+      <div class="about-grid">
+        <div class="panel">
+          <p>I currently work as an Applied AI Engineer at iHub-Data, IIIT Hyderabad. My work spans AI knowledge and discovery platforms, retrieval-augmented generation, agentic workflows, computer vision and deep-learning model development.</p>
+          <p>Previously, as a Junior Research Fellow with TIH-TIDF, IIT Guwahati and SoR Lab, DIAT Pune, I worked on underwater vision-based surveillance, object detection and tracking, image restoration and depth estimation.</p>
+          <p>I approach technical challenges by understanding the problem and data, studying relevant research, testing alternative methods and evaluating their performance. I value collaboration, continuous learning and taking initiative to improve implementations.</p>
+          <div class="chips"><span class="chip">Research-oriented</span><span class="chip">Problem solving</span><span class="chip">Model optimization</span><span class="chip">Team collaboration</span></div>
+        </div>
+        <div class="quick-facts">
+          <div class="fact"><strong>Current role</strong><span>Applied AI Engineer</span></div>
+          <div class="fact"><strong>Organization</strong><span>iHub-Data, IIIT Hyderabad</span></div>
+          <div class="fact"><strong>Focus areas</strong><span>Computer Vision · RAG · Agentic AI</span></div>
+          <div class="fact"><strong>Based in</strong><span>India</span></div>
+          <div class="fact"><strong>Languages</strong><span>English · Hindi · Angika</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" class="section alt">
+    <div class="container">
+      <div class="section-head"><h2>Experience</h2><p>Research and engineering experience across applied AI and computer vision.</p></div>
+      <div class="timeline">
+        <article class="role">
+          <h3>Applied AI Engineer — iHub-Data, IIIT Hyderabad</h3>
+          <div class="meta">December 2025 – Present · Full-time</div>
+          <ul class="clean">
+            <li>Contributing to the India Data AI knowledge and discovery platform, including agentic workflows, RAG and response generation.</li>
+            <li>Working on Phase 2 capabilities such as multimodal dataset exploration, dataset-specific model-training guidance, planner LLM improvement, FAQ knowledge and caching/token optimization.</li>
+            <li>Contributing to MAARG AI functionalities for issue-type verification and multilingual speech-to-text, converting spoken Indian-language input into English descriptions.</li>
+            <li>Working on MIDAS drone imagery workflows for RGB/IR object detection and tracking, geospatial asset mapping and small-object performance improvement.</li>
+            <li>Exploring computer-vision solutions for bedsheet stain detection, lightweight depth estimation through teacher–student knowledge distillation, and ANPR support through image enhancement and OCR evaluation.</li>
+          </ul>
+        </article>
+        <article class="role">
+          <h3>Junior Research Fellow — TIH-TIDF, IIT Guwahati; SoR Lab, DIAT Pune</h3>
+          <div class="meta">June 2023 – March 2025 · Full-time</div>
+          <ul class="clean">
+            <li>Conducted research on underwater vision-based surveillance, object detection, tracking and depth estimation under challenging visual conditions.</li>
+            <li>Implemented and evaluated deep-learning detection models and multi-object tracking pipelines for underwater video.</li>
+            <li>Applied image-enhancement and restoration techniques, including contrast enhancement and deblurring.</li>
+            <li>Collected and curated real-world underwater data and evaluated approaches using imagery and datasets including Middlebury 2014 and KITTI Raw.</li>
+            <li>Contributed to technical reports and research presentations on underwater computer vision.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-head"><h2>Selected Projects & Contributions</h2><p>A selection of research and development work. Ongoing initiatives are identified as such.</p></div>
+      <div class="project-grid">
+        <article class="project-card">
+          <span class="tag">Ongoing · Agentic AI</span><h3>India Data — AI Knowledge & Discovery Platform</h3>
+          <p>Contributing to an intelligent platform that helps users discover AI/ML models, datasets, research and domain knowledge.</p>
+          <ul><li>RAG and agentic workflows for contextual knowledge discovery.</li><li>Phase 2 exploration of multimodal dataset previews and model-training guidance.</li><li>Planner LLM improvement, FAQ knowledge base, and caching to reduce redundant calls and token usage.</li></ul>
+          <div class="chips"><span class="chip">LLMs</span><span class="chip">RAG</span><span class="chip">Agentic AI</span><span class="chip">Python</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Ongoing · Multilingual AI</span><h3>MAARG — Issue Verification & Speech-to-Text</h3>
+          <p>Contributing to AI-powered issue-category verification and multilingual speech input to improve accessibility.</p>
+          <ul><li>Exploring AI/ML approaches to validate issue categories.</li><li>Speech-to-text workflow converts spoken Indian-language descriptions into English text for the issue form.</li></ul>
+          <div class="chips"><span class="chip">Speech Processing</span><span class="chip">Classification</span><span class="chip">Multilingual AI</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Computer Vision · Aerial</span><h3>MIDAS — Drone Detection, Tracking & Geospatial Asset Mapping</h3>
+          <p>Contributed to a drone-based surveillance and asset-monitoring solution using RGB and infrared imagery.</p>
+          <ul><li>YOLO-based detection and DeepSORT tracking across RGB and IR imagery.</li><li>Explored OpenCV image processing for thermal imagery.</li><li>Integrated geospatial information to associate assets across repeated passes and reduce duplicate identification; explored small-object model optimization.</li></ul>
+          <div class="chips"><span class="chip">YOLO</span><span class="chip">DeepSORT</span><span class="chip">OpenCV</span><span class="chip">Geospatial</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Assistive Technology · Depth</span><h3>Glass Obstacle Detection & Depth Estimation for Wheelchair Accessibility</h3>
+          <p>Developed a vision-based approach to detect transparent glass obstacles and improve depth perception for an autonomous wheelchair safety application.</p>
+          <ul><li>Used YOLOv8 segmentation to identify glass doors, windows, walls and mirror-like surfaces.</li><li>Fine-tuned Depth Anything V2 using pseudo-depth supervision and a self-collected dataset.</li><li>Targeted NVIDIA Jetson Orin Nano deployment with a safety-oriented stopping workflow and ultrasonic fallback.</li></ul>
+          <div class="chips"><span class="chip">YOLOv8</span><span class="chip">Depth Anything V2</span><span class="chip">Segmentation</span><span class="chip">Edge AI</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Research · Underwater Vision</span><h3>Underwater Vision-Based Surveillance & Tracking</h3>
+          <p>Developed video-processing workflows for underwater object detection and multi-object tracking.</p>
+          <ul><li>Experimented with YOLO-family detectors and DeepSORT-based tracking.</li><li>Collected real-world data across underwater environments and explored inference optimization for embedded hardware.</li></ul>
+          <div class="chips"><span class="chip">YOLO</span><span class="chip">DeepSORT</span><span class="chip">PyTorch</span><span class="chip">OpenCV</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Research · Stereo Vision</span><h3>Underwater Depth Estimation Using Stereo Vision</h3>
+          <p>Implemented and evaluated stereo-depth estimation approaches for underwater and benchmark imagery.</p>
+          <ul><li>Worked with RAFT-Stereo and temporally consistent stereo matching.</li><li>Used Middlebury 2014, KITTI Raw and real-world underwater stereo imagery.</li></ul>
+          <div class="chips"><span class="chip">RAFT-Stereo</span><span class="chip">Stereo Vision</span><span class="chip">Depth Estimation</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Computer Vision · OCR</span><h3>ANPR Image Enhancement & OCR Evaluation</h3>
+          <p>Explored image-enhancement support for failed or inaccurate automatic number-plate recognition.</p>
+          <ul><li>Compared PaddleOCRv4, PaddleOCRv5 and PaddleOCR-VL on original and enhanced images.</li><li>Evaluated Character Error Rate, exact recognition matches and turnaround time.</li></ul>
+          <div class="chips"><span class="chip">OCR</span><span class="chip">Image Enhancement</span><span class="chip">Evaluation</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">MLOps · Machine Learning</span><h3>Vehicle Insurance Prediction — End-to-End MLOps</h3>
+          <p>Built a structured-data classification workflow with an API and deployment automation.</p>
+          <ul><li>Developed a FastAPI application and Docker-based deployment workflow.</li><li>Integrated GitHub Actions, AWS services and MongoDB Atlas into the project workflow.</li></ul>
+          <div class="chips"><span class="chip">Scikit-learn</span><span class="chip">FastAPI</span><span class="chip">Docker</span><span class="chip">AWS</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Computer Vision · Segmentation</span><h3>Bedsheet Stain Detection & Segmentation</h3>
+          <p>Worked on a proof of concept for automated bedsheet stain identification under varying imaging and lighting conditions.</p>
+          <ul><li>Explored detection and image-processing approaches, dataset preparation and preprocessing.</li><li>Investigated model optimization to improve stain identification.</li></ul>
+          <div class="chips"><span class="chip">Detection</span><span class="chip">Segmentation</span><span class="chip">Image Processing</span></div>
+        </article>
+        <article class="project-card">
+          <span class="tag">Research · Model Optimization</span><h3>Lightweight Depth Estimation for Wheelchair Applications</h3>
+          <p>Explored teacher–student knowledge distillation to reduce depth-model complexity while retaining useful prediction quality.</p>
+          <ul><li>Investigated a large pre-trained teacher model generating pseudo-ground-truth depth maps.</li><li>Explored transferring depth knowledge to a smaller Depth Anything V2-based student model for resource-constrained environments.</li></ul>
+          <div class="chips"><span class="chip">Knowledge Distillation</span><span class="chip">Depth Anything V2</span><span class="chip">Model Optimization</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="section alt">
+    <div class="container">
+      <div class="section-head"><h2>Technical Skills</h2><p>Tools and methods used across my AI/ML engineering and research work.</p></div>
+      <div class="skills-grid">
+        <div class="skill-card"><h3>Programming</h3><p>Python, C++, SQL</p></div>
+        <div class="skill-card"><h3>Machine Learning</h3><p>Machine Learning, Deep Learning, PyTorch, TensorFlow, Scikit-learn</p></div>
+        <div class="skill-card"><h3>Computer Vision</h3><p>OpenCV, YOLO/YOLOv8, detection, tracking, DeepSORT, segmentation, image enhancement and restoration</p></div>
+        <div class="skill-card"><h3>3D & Depth Vision</h3><p>Stereo Vision, Depth Estimation, RAFT-Stereo, Depth Anything V2</p></div>
+        <div class="skill-card"><h3>Generative AI</h3><p>Agentic AI, RAG, LLM-based applications, knowledge retrieval</p></div>
+        <div class="skill-card"><h3>Backend & Deployment</h3><p>FastAPI, Docker, Git, GitHub Actions, Linux</p></div>
+        <div class="skill-card"><h3>Data & Cloud</h3><p>Pandas, NumPy, Matplotlib, AWS, MongoDB</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education" class="section">
+    <div class="container">
+      <div class="section-head"><h2>Education, Publications & Development</h2><p>Academic background and selected research presentations.</p></div>
+      <div class="two-col">
+        <div class="panel">
+          <h3>Education</h3>
+          <div class="education-item"><strong>M.Tech in Robotics — Defence Institute of Advanced Technology (DIAT), Pune</strong><span>July 2021 – June 2023 · CGPA: 8.53</span></div>
+          <div class="education-item"><strong>B.Tech in Mechanical Engineering — JP Institute of Engineering & Technology, Meerut</strong><span>July 2015 – June 2019 · 72.68%</span></div>
+          <h3 style="margin-top:20px">Certifications</h3>
+          <ul class="clean"><li>Deep Learning — NPTEL, IIT Kharagpur</li><li>Reinforcement Learning — NPTEL, IIT Madras</li></ul>
+        </div>
+        <div class="panel">
+          <h3>Research Presentations</h3>
+          <ul class="clean">
+            <li><strong>CODE-AI 2024:</strong> Presented “Robust Deep Learning-Based Underwater Object Detection Approach,” Manipal Institute of Technology, Bengaluru.</li>
+            <li><strong>RCRM 2024:</strong> Presented an abstract on “Subaqueous Crack Detection using Fusion-Based Image Enhancement.”</li>
+          </ul>
+          <h3 style="margin-top:22px">Current Learning Goals</h3>
+          <ul class="clean">
+            <li>Advanced detection, segmentation, tracking, vision transformers and multimodal vision models.</li>
+            <li>Model quantization, pruning, knowledge distillation, ONNX, TensorRT and edge deployment.</li>
+            <li>LLM fine-tuning, RAG optimization, agentic workflow evaluation and efficient integration.</li>
+            <li>MLOps, model monitoring, CI/CD, Kubernetes and scalable production AI systems.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section alt">
+    <div class="container">
+      <div class="contact-box">
+        <h2>Let’s Connect</h2>
+        <p>For conversations about applied AI, computer vision, research and engineering collaborations, feel free to reach out.</p>
+        <div class="contact-links">
+          <a href="mailto:nit51196@gmail.com">Email</a>
+          <a href="https://github.com/nit0511" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://linkedin.com/in/niteshdiat" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="container">© <span id="year"></span> Nitesh Kumar · Applied AI Engineer</div></footer>
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
