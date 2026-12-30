@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Multilingual Speech-to-Text for Indian Languages: Lessons from Production Deployment - Challenges and solutions in deploying ASR for 10+ Indian languages covering data collection, model selection, and latency optimization">
+    <meta name="theme-color" content="#0a192f">
+    <title>Multilingual Speech-to-Text for Indian Languages | Nitesh Kumar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 950: '#020c1b', 900: '#0a192f', 800: '#112240', 700: '#1d2d44' },
+                        light: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        teal: { 400: '#64ffda', 500: '#1de9b6', 600: '#00bfa5' },
+                    },
+                    fontFamily: { sans: ['Space Grotesk', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --navy-950: '#020c1b'; --navy-900: '#0a192f'; --navy-800: '#112240'; --navy-700: '#1d2d44';
+            --teal-400: '#64ffda'; --teal-500: '#1de9b6'; --teal-600: '#00bfa5';
+            --light-50: '#f8fafc'; --light-100: '#f1f5f9'; --light-200: '#e2e8f0'; --light-300: '#cbd5e1';
+            --light-400: '#94a3b8'; --light-500: '#64748b'; --light-600: '#475569'; --light-700: '#334155';
+            --light-800: '#1e293b'; --light-900: '#0f172a'; --light-950: '#020617';
+        }
+        [data-theme="light"] {
+            --navy-950: '#f8fafc'; --navy-900: '#f1f5f9'; --navy-800: '#e2e8f0'; --navy-700: '#cbd5e0';
+            --teal-400: '#00bfa5'; --teal-500: '#00bfa5'; --teal-600: '#009988';
+            --bg-primary: '#ffffff'; --bg-secondary: '#f8fafc'; --bg-tertiary: '#f1f5f9';
+            --text-primary: '#0f172a'; --text-secondary: '#334155'; --text-muted: '#64748b';
+            --border-primary: '#e2e8f0'; --border-secondary: '#cbd5e1';
+        }
+        [data-theme="dark"] {
+            --bg-primary: '#0a192f'; --bg-secondary: '#112240'; --bg-tertiary: '#1d2d44';
+            --text-primary: '#ccd6f6'; --text-secondary: '#a8b2d1'; --text-muted: '#8892b0';
+            --border-primary: '#1d2d44'; --border-secondary: '#2d3d54';
+        }
+        * { scroll-behavior: smooth; }
+        html { scroll-padding-top: 80px; }
+        body { font-family: 'Space Grotesk', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); transition: background-color 0.3s ease, color 0.3s ease; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--teal-400); }
+        .gradient-text { background: linear-gradient(90deg, var(--teal-400), #a855f7, var(--teal-400)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient 3s ease infinite; }
+        @keyframes gradient { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .prose { max-width: none; }
+        .prose h2 { font-size: 1.875rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem; }
+        .prose h3 { font-size: 1.5rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; color: var(--text-primary); }
+        .prose p { margin-bottom: 1.25rem; line-height: 1.8; color: var(--text-secondary); }
+        .prose code { background: var(--bg-tertiary); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875em; color: var(--teal-400); }
+        .prose pre { background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: 0.75rem; padding: 1.5rem; overflow-x: auto; margin: 1.5rem 0; }
+        .prose pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.875rem; line-height: 1.7; }
+        .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1.25rem; }
+        .prose ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1.25rem; }
+        .prose li { margin-bottom: 0.5rem; color: var(--text-secondary); line-height: 1.7; }
+        .prose a { color: var(--teal-400); text-decoration: underline; text-underline-offset: 2px; }
+        .prose blockquote { border-left: 3px solid var(--teal-400); padding-left: 1rem; margin: 1.5rem 0; color: var(--text-muted); font-style: italic; }
+        .prose img { border-radius: 0.75rem; margin: 1.5rem 0; border: 1px solid var(--border-primary); }
+        .prose table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        .prose th, .prose td { border: 1px solid var(--border-primary); padding: 0.75rem; text-align: left; }
+        .prose th { background: var(--bg-tertiary); font-weight: 600; }
+        .theme-toggle { transition: all 0.3s ease; }
+        .theme-toggle:hover { background: var(--bg-tertiary); }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+        :focus-visible { outline: 2px solid var(--teal-400); outline-offset: 2px; }
+        ::selection { background: rgba(100, 255, 218, 0.3); color: var(--navy-950); }
+        [data-theme="light"] ::selection { background: rgba(0, 191, 165, 0.3); color: var(--light-950); }
+        @media print { nav, footer, .theme-toggle, .back-link { display: none !important; } body { background: white !important; color: black !important; } a { text-decoration: none; color: black !important; } }
+    </style>
+</head>
+<body class="min-h-screen" style="background: var(--bg-primary);">
+    <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-all duration-300" style="background: var(--bg-primary) !important; border-color: var(--border-primary) !important;">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="../index.html" class="font-mono text-teal-400 font-semibold text-lg tracking-wider hover:text-teal-300 transition-colors flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>NITESH<span class="text-slate-400">.K</span></span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle p-2 rounded-lg flex items-center justify-center" aria-label="Toggle theme" style="background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-primary);">
+                <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <article class="pt-32 pb-16 px-6">
+        <div class="max-w-4xl mx-auto">
+            <header class="mb-12">
+                <div class="flex items-center space-x-2 text-sm mb-4">
+                    <span class="px-2 py-1 bg-pink-500/10 border border-pink-500/30 text-pink-400 font-medium rounded-full" style="background: rgba(236, 72, 153, 0.1) !important; border-color: rgba(236, 72, 153, 0.3) !important;">Speech Processing</span>
+                    <span class="px-2 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-400 font-medium rounded-full" style="background: rgba(168, 85, 247, 0.1) !important; border-color: rgba(168, 85, 247, 0.3) !important;">ASR</span>
+                    <span class="px-2 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-400 font-medium rounded-full" style="background: rgba(249, 115, 22, 0.1) !important; border-color: rgba(249, 115, 22, 0.3) !important;">Indian Languages</span>
+                    <span class="px-2 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-400 font-medium rounded-full" style="background: rgba(100, 255, 218, 0.1) !important; border-color: rgba(100, 255, 218, 0.3) !important;">Production</span>
+                </div>
+                <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6 gradient-text">Multilingual Speech-to-Text for Indian Languages: Lessons from Production Deployment</h1>
+                <div class="flex flex-wrap items-center gap-6 text-sm text-slate-400" style="color: var(--text-muted) !important;">
+                    <time datetime="2026-07-25">July 25, 2026</time>
+                    <span>•</span>
+                    <span class="font-mono">11 min read</span>
+                    <span>•</span>
+                    <a href="../index.html#blog" class="hover:text-teal-400 transition-colors">← Back to Blog</a>
+                </div>
+            </header>
+
+            <div class="prose" style="color: var(--text-secondary);">
+                <p class="text-xl leading-relaxed mb-8" style="color: var(--text-secondary); border-left: 3px solid var(--teal-400); padding-left: 1.5rem; background: var(--bg-secondary); border-radius: 0 0.75rem 0.75rem 0;">
+                    Challenges and solutions in deploying ASR for 10+ Indian languages — covering data collection, model selection, code-switching handling, latency optimization, and MLOps pipeline for continuous model improvement on the MAARG citizen grievance platform.
+                </p>
+
+                <h2>Context: The MAARG Platform</h2>
+                <p><strong>MAARG</strong> (Municipal Administration: Action & Resolution Gateway) is a citizen grievance platform deployed across multiple Indian states. Key requirement: citizens can submit voice complaints in their native language, automatically transcribed and translated to English for municipal officers.</p>
+                <p><strong>Scale:</strong> 50K+ daily voice submissions, 12 supported languages, <2s end-to-end latency target, 99.9% uptime.</p>
+
+                <h2>Language Coverage & Challenges</h2>
+
+                <table>
+                    <thead>
+                        <tr><th>Language</th><th>Script</th><th>Speakers (M)</th><th>Data Avail.</th><th>Key Challenges</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Hindi</td><td>Devanagari</td><td>600+</td><td>High</td><td>Code-switching with English, dialectal variation</td></tr>
+                        <tr><td>Bengali</td><td>Bengali</td><td>270+</td><td>Medium</td><td>Complex conjuncts, dialectal variation (Kolkata vs Dhaka)</td></tr>
+                        <tr><td>Marathi</td><td>Devanagari</td><td>95+</td><td>Medium</td><td>Schwa deletion, aspirated consonants</td></tr>
+                        <tr><td>Telugu</td><td>Telugu</td><td>95+</td><td>Low-Med</td><td>Agglutinative, vowel harmony</td></tr>
+                        <tr><td>Tamil</td><td>Tamil</td><td>75+</td><td>Medium</td><td>Diglossia (formal vs spoken), retroflex consonants</td></tr>
+                        <tr><td>Gujarati</td><td>Gujarati</td><td>56+</td><td>Low</td><td>Limited public datasets, dialectal variation</td></tr>
+                        <tr><td>Kannada</td><td>Kannada</td><td>56+</td><td>Low-Med</td><td>Compound words, limited code-switch data</td></tr>
+                        <tr><td>Malayalam</td><td>Malayalam</td><td>38+</td><td>Low</td><td>Complex morphology, agglutinative</td></tr>
+                        <tr><td>Punjabi</td><td>Gurmukhi</td><td>37+</td><td>Low</td><td>Tonal language, limited ASR research</td></tr>
+                        <tr><td>Odia</td><td>Odia</td><td>37+</td><td>Very Low</td><td>Scarce data, unique script</td></tr>
+                        <tr><td>Assamese</td><td>Assamese</td><td>15+</td><td>Very Low</td><td>Extremely limited data, tonal aspects</td></tr>
+                        <tr><td>English (India)</td><td>Latin</td><td>130+</td><td>High</td><td>Indian accent, code-switching, Hinglish</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>Model Selection Strategy</h2>
+
+                <h3>Approach: Single Multilingual Model vs Language-Specific</h3>
+                <p>We evaluated three strategies:</p>
+
+                <table>
+                    <thead>
+                        <tr><th>Strategy</th><th>Model</th><th>Avg WER</th><th>Latency</th><th>Maintenance</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>12 Separate Models</td><td>Whisper-small per lang</td><td>8.2%</td><td>45ms × 12</td><td>High (12×)</td></tr>
+                        <tr><td>Single Multilingual</td><td>Whisper-large-v3</td><td><strong>7.8%</strong></td><td>180ms</td><td>Low (1×)</td></tr>
+                        <tr><td>Hybrid (Ours)</td><td>Distilled Whisper + Adapters</td><td>8.1%</td><td><strong>52ms</strong></td><td>Medium</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Our Hybrid Architecture</h3>
+                <pre><code>class MultilingualASR:
+    def __init__(self):
+        # Shared encoder (frozen/distilled)
+        self.encoder = WhisperEncoder.from_pretrained("openai/whisper-small")
+        self.encoder.requires_grad_(False)
+        
+        # Language-specific lightweight adapters
+        self.language_adapters = nn.ModuleDict({
+            lang: AdapterModule(512, 64) for lang in SUPPORTED_LANGUAGES
+        })
+        
+        # Shared decoder with language embedding
+        self.decoder = WhisperDecoder.from_pretrained("openai/whisper-small")
+        self.lang_embeddings = nn.Embedding(len(SUPPORTED_LANGUAGES), 512)
+        
+        # Language ID head (for auto-detection)
+        self.lid_head = nn.Sequential(
+            nn.Linear(512, 256), nn.ReLU(),
+            nn.Linear(256, len(SUPPORTED_LANGUAGES))
+        )
+    
+    def forward(self, audio, language_id=None):
+        # Extract features
+        features = self.encoder(audio)  # [B, T, 512]
+        
+        # Language identification (if not provided)
+        if language_id is None:
+            pooled = features.mean(dim=1)  # [B, 512]
+            lang_logits = self.lid_head(pooled)
+            language_id = lang_logits.argmax(dim=-1)
+        
+        # Apply language adapter
+        adapted = features + self.language_adapters[language_id](features)
+        
+        # Decode with language embedding
+        lang_emb = self.lang_embeddings(language_id)
+        return self.decoder(adapted, lang_emb), language_id</code></pre>
+
+                <h2>Data Collection & Curation</h2>
+
+                <h3>1. Public Datasets</h3>
+                <ul>
+                    <li><strong>IndicSpeech:</strong> 300hrs across 8 languages (read speech)</td>
+                    <li><strong>Mozilla Common Voice (Indian languages):</strong> ~100hrs total</td>
+                    <li><strong>OpenSLR / OpenSpeech:</strong> Various Indian language corpora</td>
+                    <li><strong>IISc-IVL datasets:</strong> Telugu, Tamil, Kannada</td>
+                </ul>
+
+                <h3>2. In-House Data Collection</h3>
+                <p>Public data is mostly read speech; real grievances are spontaneous, noisy, code-switched.</p>
+                <pre><code># Data collection pipeline
+class GrievanceDataCollector:
+    def __init__(self):
+        self.storage = S3Bucket("maarg-asr-data")
+        self.db = MongoDB("maarg_metadata")
+    
+    def collect(self, audio_file, metadata):
+        # metadata: language, state, category, duration, user_consent
+        file_id = uuid.uuid4()
+        
+        # Store audio
+        self.storage.upload(f"raw/{file_id}.wav", audio_file)
+        
+        # Auto-transcribe with current model (pseudo-labeling)
+        pseudo_text, confidence = self.transcribe(audio_file, metadata['language'])
+        
+        # Store metadata
+        self.db.insert_one({
+            '_id': file_id,
+            'language': metadata['language'],
+            'state': metadata['state'],
+            'category': metadata['category'],
+            'duration': metadata['duration'],
+            'pseudo_text': pseudo_text,
+            'confidence': confidence,
+            'collected_at': datetime.utcnow(),
+            'status': 'pending_review'
+        })
+        
+        return file_id
+    
+    def get_training_batch(self, language, min_confidence=0.9, size=1000):
+        cursor = self.db.find({
+            'language': language,
+            'confidence': {'$gte': min_confidence},
+            'status': 'verified'  # Human-verified subset
+        }).limit(size)
+        return list(cursor)</code></pre>
+
+                <h3>3. Data Augmentation for Low-Resource Languages</h3>
+                <pre><code>class LowResourceAugmentation:
+    def __init__(self):
+        self.tts_models = {lang: load_tts(lang) for lang in LOW_RESOURCE_LANGS}
+        self.translation = load_m2m100()  # Multilingual translation
+    
+    def augment(self, audio, text, language, n=5):
+        augmented = [(audio, text)]
+        
+        # 1. Speed perturbation
+        for rate in [0.9, 1.1]:
+            aug_audio = torchaudio.functional.resample(audio, orig_freq=16000, new_freq=int(16000*rate))
+            augmented.append((aug_audio, text))
+        
+        # 2. Noise injection (real background noise from platform)
+        for noise in self.background_noises[:3]:
+            aug_audio = mix_audio(audio, noise, snr=np.random.uniform(10, 20))
+            augmented.append((aug_audio, text))
+        
+        # 3. Back-translation for text diversity (code-switching)
+        if language in CODE_SWITCH_LANGS:
+            en_text = self.translation.translate(text, src=language, tgt='en')
+            hinglish = self.generate_code_switch(text, en_text)
+            # Re-synthesize with TTS
+            for t in [hinglish]:
+                aug_audio = self.tts_models[language].synthesize(t)
+                augmented.append((aug_audio, t))
+        
+        # 4. SpecAugment
+        for _ in range(2):
+            aug_audio = spec_augment(audio)
+            augmented.append((aug_audio, text))
+        
+        return augmented[:n]</code></pre>
+
+                <h2>Code-Switching Handling</h2>
+                <p>Indian users frequently mix English with native language (<em>Hinglish, Tenglish, Minglish</em>).</p>
+
+                <h3>1. Tokenization Strategy</h3>
+                <pre><code># Custom tokenizer for code-switched text
+class IndicCodeSwitchTokenizer:
+    def __init__(self):
+        # Base: Whisper tokenizer (multilingual byte-level BPE)
+        self.base_tokenizer = WhisperTokenizer.from_pretrained("openai/whisper-multilingual")
+        
+        # Add special tokens for language switching
+        self.lang_tokens = {lang: f"<|{lang}|>" for lang in SUPPORTED_LANGUAGES}
+        self.cs_token = "<|cs|>"  # Code-switch marker
+        
+        self.base_tokenizer.add_tokens(list(self.lang_tokens.values()) + [self.cs_token])
+    
+    def encode_with_lang_tags(self, text, primary_lang):
+        # Detect English segments
+        segments = self.detect_language_segments(text)
+        
+        tokens = [self.lang_tokens[primary_lang]]
+        for segment, lang in segments:
+            if lang != primary_lang:
+                tokens.append(self.cs_token)
+                tokens.append(self.lang_tokens[lang])
+            tokens.extend(self.base_tokenizer.encode(segment))
+            if lang != primary_lang:
+                tokens.append(self.lang_tokens[primary_lang])
+        
+        return tokens</code></pre>
+
+                <h3>2. Training with Code-Switch Loss</h3>
+                <pre><code>class CodeSwitchLoss(nn.Module):
+    def __init__(self, cs_weight=1.5):
+        super().__init__()
+        self.ce = nn.CrossEntropyLoss(ignore_index=-100)
+        self.cs_weight = cs_weight
+    
+    def forward(self, logits, labels, cs_mask=None):
+        # Standard CE loss
+        loss = self.ce(logits.view(-1, logits.size(-1)), labels.view(-1))
+        
+        # Additional weight on code-switch positions
+        if cs_mask is not None:
+            cs_loss = self.ce(
+                logits.view(-1, logits.size(-1))[cs_mask.view(-1)],
+                labels.view(-1)[cs_mask.view(-1)]
+            )
+            loss = loss + (self.cs_weight - 1) * cs_loss
+        
+        return loss</code></pre>
+
+                <h2>Latency Optimization</h2>
+
+                <h3>1. Model Distillation</h3>
+                <pre><code># Distill Whisper-large-v3 → Whisper-small + adapters
+class DistillationTrainer:
+    def __init__(self):
+        self.teacher = WhisperForConditionalGeneration.from_pretrained("openai/whisper-large-v3")
+        self.student = MultilingualASR()
+    
+    def train_step(self, batch):
+        with torch.no_grad():
+            teacher_logits = self.teacher(
+                batch['input_features'],
+                decoder_input_ids=batch['labels'][:, :-1]
+            ).logits
+        
+        student_logits, _ = self.student(batch['input_features'], batch['language_id'])
+        
+        # Soft label distillation
+        loss_kd = F.kl_div(
+            F.log_softmax(student_logits / 2.0, dim=-1),
+            F.softmax(teacher_logits / 2.0, dim=-1),
+            reduction='batchmean'
+        ) * (2.0 ** 2)
+        
+        # Hard label loss
+        loss_ce = CodeSwitchLoss()(student_logits, batch['labels'], batch.get('cs_mask'))
+        
+        return loss_ce + 0.5 * loss_kd</code></pre>
+
+                <h3>2. ONNX + TensorRT Deployment</h3>
+                <pre><code># Export pipeline
+def export_multilingual_asr(model, path="asr_multilingual.onnx"):
+    # Dynamic axes for variable sequence length
+    dummy_audio = torch.randn(1, 80, 3000)  # [B, n_mels, T]
+    dummy_lang = torch.tensor([0])  # Hindi
+    
+    torch.onnx.export(
+        model, (dummy_audio, dummy_lang), path,
+        input_names=['audio', 'language_id'],
+        output_names=['logits', 'lang_logits'],
+        dynamic_axes={
+            'audio': {0: 'batch', 2: 'time'},
+            'logits': {0: 'batch', 1: 'time'},
+        },
+        opset_version=17
+    )
+
+# TensorRT build with profile for variable length
+trtexec --onnx=asr_multilingual.onnx \
+        --saveEngine=asr_multilingual_fp16.engine \
+        --fp16 \
+        --minShapes=audio:1x80x100,language_id:1 \
+        --optShapes=audio:1x80x3000,language_id:1 \
+        --maxShapes=audio:4x80x6000,language_id:4 \
+        --workspace=4096</code></pre>
+
+                <h3>3. Streaming / Chunked Inference</h3>
+                <pre><code>class StreamingASR:
+    def __init__(self, engine_path, chunk_size=1.6):  # 1.6s chunks
+        self.engine = load_trt_engine(engine_path)
+        self.chunk_samples = int(chunk_size * 16000)
+        self.overlap_samples = int(0.4 * 16000)  # 400ms overlap
+        self.buffer = np.array([])
+        self.cache = {}  # KV cache for decoder
+    
+    def process_chunk(self, audio_chunk, language_id):
+        self.buffer = np.concatenate([self.buffer, audio_chunk])
+        
+        results = []
+        while len(self.buffer) >= self.chunk_samples:
+            chunk = self.buffer[:self.chunk_samples]
+            self.buffer = self.buffer[self.chunk_samples - self.overlap_samples:]
+            
+            # Extract features
+            features = compute_mel_spectrogram(chunk)  # [80, T]
+            
+            # Inference with KV cache
+            logits, self.cache = self.engine.infer(features, language_id, self.cache)
+            
+            # Decode (greedy for streaming)
+            tokens = logits.argmax(dim=-1)
+            text = self.tokenizer.decode(tokens)
+            results.append(text)
+        
+        return " ".join(results)</code></pre>
+
+                <h2>MLOps Pipeline for Continuous Improvement</h2>
+
+                <pre><code># Automated retraining workflow
+class ASRRetrainingPipeline:
+    def __init__(self):
+        self.collector = GrievanceDataCollector()
+        self.trainer = ASRTrainer()
+        self.evaluator = ASREvaluator()
+        self.registry = ModelRegistry()
+    
+    def weekly_retrain(self):
+        for lang in SUPPORTED_LANGUAGES:
+            # 1. Get new verified data
+            new_data = self.collector.get_verified_data(
+                language=lang, since='7d', min_samples=500
+            )
+            
+            if len(new_data) < 500:
+                continue
+            
+            # 2. Evaluate current model on new data
+            current_wer = self.evaluator.evaluate(lang, new_data)
+            
+            # 3. Retrain adapter only (few epochs)
+            adapter_path = self.trainer.finetune_adapter(lang, new_data)
+            
+            # 4. Evaluate new adapter
+            new_wer = self.evaluator.evaluate_with_adapter(lang, new_data, adapter_path)
+            
+            # 5. Promote if improvement > threshold
+            if current_wer - new_wer > 0.5:  # 0.5% absolute WER improvement
+                self.registry.promote_adapter(lang, adapter_path)
+                self.notify_slack(f"ASR {lang} updated: WER {current_wer:.1f}% → {new_wer:.1f}%")
+            
+            # 6. Log metrics
+            mlflow.log_metrics({
+                f'{lang}_wer_before': current_wer,
+                f'{lang}_wer_after': new_wer,
+                f'{lang}_data_size': len(new_data)
+            })</code></pre>
+
+                <h2>Production Results</h2>
+
+                <table>
+                    <thead>
+                        <tr><th>Metric</th><th>Target</th><th>Achieved</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Avg WER (all languages)</td><td>< 10%</td><td>8.1%</td></tr>
+                        <tr><td>Hindi WER</td><td>< 5%</td><td>4.2%</td></tr>
+                        <tr><td>Low-resource (Odia/Assamese) WER</td><td>< 15%</td><td>12.3%</td></tr>
+                        <tr><td>Code-switch WER (Hinglish)</td><td>< 12%</td><td>9.7%</td></tr>
+                        <tr><td>End-to-end latency (p99)</td><td>< 2s</td><td>1.3s</td></tr>
+                        <tr><td>Model size (deployed)</td><td>< 200MB</td><td>142MB</td></tr>
+                        <tr><td>Concurrent streams (per GPU)</td><td>> 50</td><td>68</td></tr>
+                        <tr><td>Uptime</td><td>99.9%</td><td>99.94%</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>Key Lessons Learned</h2>
+                <ol>
+                    <li><strong>Single multilingual > multiple monolingual.</strong> Shared encoder learns cross-lingual representations; adapters handle language specifics with minimal params.</li>
+                    <li><strong>Code-switching is not noise.</strong> Explicit modeling (language tags, CS loss) improves both monolingual and mixed utterances.</li>
+                    <li><strong>Pseudo-labeling + human verification scales.</strong> 90%+ confidence auto-labels reduce annotation cost by 10×.</li>
+                    <li><strong>Low-resource languages need targeted augmentation.</strong> TTS back-translation + speed perturb + noise injection closed 40% of the gap.</li>
+                    <li><strong>Streaming changes everything.</strong> Chunked inference with KV cache enables real-time UX; batch inference is 3× slower.</li>
+                    <li><strong>Language ID must be robust.</strong> 200ms of audio sufficient for LangID; wrong language = catastrophic WER.</li>
+                    <li><strong>Continuous evaluation > periodic retraining.</strong> Weekly adapter fine-tuning catches distribution shift before users complain.</li>
+                </ol>
+
+                <h2>Open Challenges</h2>
+                <ul>
+                    <li><strong>Dialectal variation:</strong> "Standard" Hindi vs Bhojpuri vs Awadhi vs Braj</li>
+                    <li><strong>Named entity recognition in transcript:</strong> Proper nouns (names, places) critical for grievance routing</li>
+                    <li><strong>Speaker diarization:</strong> Multi-speaker grievances (citizen + witness)</li>
+                    <li><strong>End-to-end SLU:</strong> Skip ASR → text → NLU; direct audio → intent/entity</li>
+                </ul>
+
+                <hr class="my-12" style="border-color: var(--border-primary);">
+
+                <div class="bg-navy-800/50 border border-navy-700 rounded-xl p-6" style="background: var(--bg-secondary) !important; border-color: var(--border-primary) !important;">
+                    <h3 class="text-lg font-bold text-white mb-3">About the Author</h3>
+                    <p class="text-slate-300" style="color: var(--text-secondary) !important;">
+                        Nitesh Kumar is an Applied AI Engineer at iHub-Data, IIIT Hyderabad. He worked on the MAARG platform's multilingual speech-to-text system for citizen grievances. Connect on <a href="https://linkedin.com/in/niteshdiat" target="_blank" rel="noopener noreferrer">LinkedIn</a> or <a href="https://github.com/nit0511" target="_blank" rel="noopener noreferrer">GitHub</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <footer class="py-8 px-6 border-t" style="border-color: var(--border-primary) !important; background: var(--bg-primary) !important;">
+        <div class="max-w-4xl mx-auto text-center text-sm text-slate-500" style="color: var(--text-muted) !important;">
+            Built with <span class="text-teal-400">♥</span> by Nitesh Kumar • <a href="../index.html" class="hover:text-teal-400 transition-colors">Back to Portfolio</a>
+        </div>
+    </footer>
+
+    <script defer data-domain="nit0511.github.io" src="https://plausible.io/js/script.js"></script>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const html = document.documentElement;
+
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            sunIcon.classList.toggle('hidden', theme !== 'light');
+            moonIcon.classList.toggle('hidden', theme !== 'dark');
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+    </script>
+</body>
+</html>

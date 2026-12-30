@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="End-to-End MLOps for Structured Data: From Experiment Tracking to Production Deployment - Complete walkthrough of building a production ML pipeline with FastAPI, Docker, GitHub Actions, and AWS">
+    <meta name="theme-color" content="#0a192f">
+    <title>End-to-End MLOps for Structured Data | Nitesh Kumar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 950: '#020c1b', 900: '#0a192f', 800: '#112240', 700: '#1d2d44' },
+                        light: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        teal: { 400: '#64ffda', 500: '#1de9b6', 600: '#00bfa5' },
+                    },
+                    fontFamily: { sans: ['Space Grotesk', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --navy-950: #020c1b; --navy-900: #0a192f; --navy-800: #112240; --navy-700: #1d2d44;
+            --teal-400: #64ffda; --teal-500: #1de9b6; --teal-600: #00bfa5;
+            --light-50: #f8fafc; --light-100: #f1f5f9; --light-200: #e2e8f0; --light-300: #cbd5e1;
+            --light-400: #94a3b8; --light-500: #64748b; --light-600: #475569; --light-700: #334155;
+            --light-800: #1e293b; --light-900: #0f172a; --light-950: #020617;
+        }
+        [data-theme="light"] {
+            --navy-950: #f8fafc; --navy-900: #f1f5f9; --navy-800: #e2e8f0; --navy-700: #cbd5e0;
+            --teal-400: #00bfa5; --teal-500: #00bfa5; --teal-600: #009988;
+            --bg-primary: #ffffff; --bg-secondary: #f8fafc; --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a; --text-secondary: #334155; --text-muted: #64748b;
+            --border-primary: #e2e8f0; --border-secondary: #cbd5e1;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0a192f; --bg-secondary: #112240; --bg-tertiary: #1d2d44;
+            --text-primary: #ccd6f6; --text-secondary: #a8b2d1; --text-muted: #8892b0;
+            --border-primary: #1d2d44; --border-secondary: #2d3d54;
+        }
+        * { scroll-behavior: smooth; }
+        html { scroll-padding-top: 80px; }
+        body { font-family: 'Space Grotesk', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); transition: background-color 0.3s ease, color 0.3s ease; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--teal-400); }
+        .gradient-text { background: linear-gradient(90deg, var(--teal-400), #a855f7, var(--teal-400)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient 3s ease infinite; }
+        @keyframes gradient { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .prose { max-width: none; }
+        .prose h2 { font-size: 1.875rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem; }
+        .prose h3 { font-size: 1.5rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; color: var(--text-primary); }
+        .prose p { margin-bottom: 1.25rem; line-height: 1.8; color: var(--text-secondary); }
+        .prose code { background: var(--bg-tertiary); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875em; color: var(--teal-400); }
+        .prose pre { background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: 0.75rem; padding: 1.5rem; overflow-x: auto; margin: 1.5rem 0; }
+        .prose pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.875rem; line-height: 1.7; }
+        .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1.25rem; }
+        .prose ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1.25rem; }
+        .prose li { margin-bottom: 0.5rem; color: var(--text-secondary); line-height: 1.7; }
+        .prose a { color: var(--teal-400); text-decoration: underline; text-underline-offset: 2px; }
+        .prose blockquote { border-left: 3px solid var(--teal-400); padding-left: 1rem; margin: 1.5rem 0; color: var(--text-muted); font-style: italic; }
+        .prose img { border-radius: 0.75rem; margin: 1.5rem 0; border: 1px solid var(--border-primary); }
+        .prose table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        .prose th, .prose td { border: 1px solid var(--border-primary); padding: 0.75rem; text-align: left; }
+        .prose th { background: var(--bg-tertiary); font-weight: 600; }
+        .theme-toggle { transition: all 0.3s ease; }
+        .theme-toggle:hover { background: var(--bg-tertiary); }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+        :focus-visible { outline: 2px solid var(--teal-400); outline-offset: 2px; }
+        ::selection { background: rgba(100, 255, 218, 0.3); color: var(--navy-950); }
+        [data-theme="light"] ::selection { background: rgba(0, 191, 165, 0.3); color: var(--light-950); }
+        @media print { nav, footer, .theme-toggle, .back-link { display: none !important; } body { background: white !important; color: black !important; } a { text-decoration: none; color: black !important; } }
+    </style>
+</head>
+<body class="min-h-screen" style="background: var(--bg-primary);">
+    <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-all duration-300" style="background: var(--bg-primary) !important; border-color: var(--border-primary) !important;">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="../index.html" class="font-mono text-teal-400 font-semibold text-lg tracking-wider hover:text-teal-300 transition-colors flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>NITESH<span class="text-slate-400">.K</span></span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle p-2 rounded-lg flex items-center justify-center" aria-label="Toggle theme" style="background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-primary);">
+                <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <article class="pt-32 pb-16 px-6">
+        <div class="max-w-4xl mx-auto">
+            <header class="mb-12">
+                <div class="flex items-center space-x-2 text-sm mb-4">
+                    <span class="px-2 py-1 bg-green-500/10 border border-green-500/30 text-green-400 font-medium rounded-full" style="background: rgba(34, 197, 94, 0.1) !important; border-color: rgba(34, 197, 94, 0.3) !important;">MLOps</span>
+                    <span class="px-2 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 font-medium rounded-full" style="background: rgba(59, 130, 246, 0.1) !important; border-color: rgba(59, 130, 246, 0.3) !important;">FastAPI</span>
+                    <span class="px-2 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-400 font-medium rounded-full" style="background: rgba(249, 115, 22, 0.1) !important; border-color: rgba(249, 115, 22, 0.3) !important;">Docker</span>
+                    <span class="px-2 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-400 font-medium rounded-full" style="background: rgba(168, 85, 247, 0.1) !important; border-color: rgba(168, 85, 247, 0.3) !important;">AWS</span>
+                </div>
+                <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6 gradient-text">End-to-End MLOps for Structured Data: From Experiment Tracking to Production Deployment</h1>
+                <div class="flex flex-wrap items-center gap-6 text-sm text-slate-400" style="color: var(--text-muted) !important;">
+                    <time datetime="2026-09-10">September 10, 2026</time>
+                    <span>•</span>
+                    <span class="font-mono">18 min read</span>
+                    <span>•</span>
+                    <a href="../index.html#blog" class="hover:text-teal-400 transition-colors">← Back to Blog</a>
+                </div>
+            </header>
+
+            <div class="prose" style="color: var(--text-secondary);">
+                <p class="text-xl leading-relaxed mb-8" style="color: var(--text-secondary); border-left: 3px solid var(--teal-400); padding-left: 1.5rem; background: var(--bg-secondary); border-radius: 0 0.75rem 0.75rem 0;">
+                    Complete walkthrough of building a production ML pipeline for vehicle insurance prediction with FastAPI, Docker, GitHub Actions CI/CD, AWS deployment, MongoDB Atlas integration, monitoring, and automated retraining.
+                </p>
+
+                <h2>Project Overview</h2>
+                <p><strong>Problem:</strong> Predict whether a customer will file a vehicle insurance claim (binary classification) using structured tabular data (demographics, vehicle info, policy details, historical claims).</p>
+                <p><strong>Requirements:</strong> Sub-100ms inference latency, automated retraining on new data, A/B testing capability, full audit trail, GDPR-compliant data handling.</p>
+                <p><strong>Stack:</strong> Python, Scikit-learn/XGBoost, FastAPI, Docker, GitHub Actions, AWS (ECS Fargate, RDS, S3), MongoDB Atlas, MLflow, Prometheus/Grafana.</p>
+
+                <h2>Architecture Overview</h2>
+                <pre><code>┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   Data      │     │  Training   │     │  Registry   │     │  Serving    │
+│  Ingestion  │────▶│  Pipeline   │────▶│  (MLflow)   │────▶│  (FastAPI)  │
+└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
+       │                   │                   │                   │
+       ▼                   ▼                   ▼                   ▼
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│  MongoDB    │     │  MLflow     │     │  Model      │     │  AWS ECS    │
+│  Atlas      │     │  Tracking   │     │  Artifacts  │     │  Fargate    │
+│  (Raw/Feat) │     │  (Experiments)│   │  (S3)       │     │  + ALB      │
+└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
+                           │                   │                   │
+                           ▼                   ▼                   ▼
+                    ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+                    │  GitHub     │     │  Prometheus │     │  Grafana    │
+                    │  Actions    │     │  Metrics    │     │  Dashboards │
+                    │  CI/CD      │     │  + Alerts   │     │  + Logs     │
+                    └─────────────┘     └─────────────┘     └─────────────┘</code></pre>
+
+                <h2>1. Data Layer: MongoDB Atlas + Feature Store</h2>
+                <p>We use MongoDB Atlas for flexible schema evolution and time-series capabilities:</p>
+
+                <pre><code># data/ingestion.py
+from pymongo import MongoClient
+from pymongo.operations import UpdateOne
+import pandas as pd
+from datetime import datetime
+import hashlib
+
+class DataIngestion:
+    def __init__(self, mongo_uri, db_name):
+        self.client = MongoClient(mongo_uri)
+        self.db = self.client[db_name]
+        self.raw = self.db.raw_applications
+        self.features = self.db.feature_store
+        self.metadata = self.db.data_metadata
+    
+    def ingest_batch(self, csv_path, source="batch_upload"):
+        df = pd.read_csv(csv_path)
+        df['_ingestion_id'] = hashlib.md5(
+            f"{source}_{datetime.utcnow()}".encode()
+        ).hexdigest()[:12]
+        df['_ingested_at'] = datetime.utcnow()
+        df['_source'] = source
+        
+        # Store raw
+        records = df.to_dict('records')
+        self.raw.insert_many(records)
+        
+        # Compute and store features
+        feature_df = self.compute_features(df)
+        self.upsert_features(feature_df)
+        
+        # Log metadata
+        self.metadata.insert_one({
+            'ingestion_id': df['_ingestion_id'].iloc[0],
+            'source': source,
+            'record_count': len(df),
+            'feature_version': self.get_feature_version(),
+            'timestamp': datetime.utcnow()
+        })
+        
+        return df['_ingestion_id'].iloc[0]
+    
+    def compute_features(self, df):
+        # Feature engineering pipeline
+        feats = df.copy()
+        
+        # Categorical encodings
+        feats['vehicle_age'] = datetime.now().year - feats['vehicle_year']
+        feats['driver_experience'] = feats['driver_age'] - feats['license_age']
+        
+        # Target encoding for high-cardinality categoricals
+        for col in ['vehicle_make', 'vehicle_model', 'region']:
+            te_map = self.get_target_encoding(col)
+            feats[f'{col}_te'] = feats[col].map(te_map).fillna(te_map.mean())
+        
+        # Interaction features
+        feats['premium_per_vehicle_value'] = feats['annual_premium'] / feats['vehicle_value'].clip(lower=1)
+        feats['claims_frequency'] = feats['past_claims_count'] / feats['policy_years'].clip(lower=1)
+        
+        return feats
+    
+    def get_training_data(self, feature_version=None, start_date=None, end_date=None):
+        query = {}
+        if feature_version:
+            query['feature_version'] = feature_version
+        if start_date or end_date:
+            query['_ingested_at'] = {}
+            if start_date: query['_ingested_at']['$gte'] = start_date
+            if end_date: query['_ingested_at']['$lte'] = end_date
+        
+        cursor = self.features.find(query)
+        return pd.DataFrame(list(cursor))</code></pre>
+
+                <h2>2. Training Pipeline with MLflow</h2>
+
+                <h3>Experiment Structure</h3>
+                <pre><code># training/train.py
+import mlflow
+import mlflow.sklearn
+from mlflow.models.signature import infer_signature
+import optuna
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+import xgboost as xgb
+
+class TrainingPipeline:
+    def __init__(self, experiment_name="vehicle-insurance"):
+        mlflow.set_experiment(experiment_name)
+        self.experiment_id = mlflow.get_experiment_by_name(experiment_name).experiment_id
+    
+    def objective(self, trial, X, y):
+        # Hyperparameter search space
+        params = {
+            'n_estimators': trial.suggest_int('n_estimators', 100, 1000),
+            'max_depth': trial.suggest_int('max_depth', 3, 10),
+            'learning_rate': trial.suggest_float('learning_rate', 0.01, 0.3, log=True),
+            'subsample': trial.suggest_float('subsample', 0.6, 1.0),
+            'colsample_bytree': trial.suggest_float('colsample_bytree', 0.6, 1.0),
+            'reg_alpha': trial.suggest_float('reg_alpha', 1e-8, 10.0, log=True),
+            'reg_lambda': trial.suggest_float('reg_lambda', 1e-8, 10.0, log=True),
+            'min_child_weight': trial.suggest_int('min_child_weight', 1, 20),
+        }
+        
+        model = xgb.XGBClassifier(**params, random_state=42, n_jobs=-1)
+        
+        cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+        scores = cross_val_score(model, X, y, cv=cv, scoring='roc_auc', n_jobs=-1)
+        
+        return scores.mean()
+    
+    def train(self, X_train, y_train, X_val, y_val, n_trials=50):
+        with mlflow.start_run() as run:
+            # Hyperparameter optimization
+            study = optuna.create_study(direction='maximize')
+            study.optimize(lambda t: self.objective(t, X_train, y_train), n_trials=n_trials)
+            
+            best_params = study.best_params
+            mlflow.log_params(best_params)
+            mlflow.log_metric('cv_auc_best', study.best_value)
+            
+            # Train final model
+            model = xgb.XGBClassifier(**best_params, random_state=42, n_jobs=-1)
+            
+            # Preprocessing pipeline
+            numeric_features = X_train.select_dtypes(include=['int64', 'float64']).columns.tolist()
+            categorical_features = X_train.select_dtypes(include=['object', 'category']).columns.tolist()
+            
+            preprocessor = ColumnTransformer([
+                ('num', StandardScaler(), numeric_features),
+                ('cat', OneHotEncoder(handle_unknown='ignore', sparse_output=False), categorical_features)
+            ])
+            
+            pipeline = Pipeline([
+                ('preprocessor', preprocessor),
+                ('classifier', model)
+            ])
+            
+            pipeline.fit(X_train, y_train)
+            
+            # Evaluation
+            from sklearn.metrics import roc_auc_score, accuracy_score, precision_score, recall_score, f1_score
+            val_pred = pipeline.predict(X_val)
+            val_proba = pipeline.predict_proba(X_val)[:, 1]
+            
+            metrics = {
+                'val_auc': roc_auc_score(y_val, val_proba),
+                'val_accuracy': accuracy_score(y_val, val_pred),
+                'val_precision': precision_score(y_val, val_pred),
+                'val_recall': recall_score(y_val, val_pred),
+                'val_f1': f1_score(y_val, val_pred),
+            }
+            
+            for k, v in metrics.items():
+                mlflow.log_metric(k, v)
+            
+            # Log model with signature
+            signature = infer_signature(X_train, pipeline.predict_proba(X_train)[:, 1])
+            mlflow.sklearn.log_model(
+                pipeline, "model", 
+                signature=signature,
+                registered_model_name="vehicle-insurance-classifier"
+            )
+            
+            # Log artifacts
+            mlflow.log_artifact("training/feature_importance.png")
+            
+            return run.info.run_id, pipeline, metrics</code></pre>
+
+                <h3>Model Registry & Staging</h3>
+                <pre><code># training/registry.py
+from mlflow.tracking import MlflowClient
+
+class ModelRegistry:
+    def __init__(self):
+        self.client = MlflowClient()
+    
+    def promote_to_staging(self, model_name, version):
+        self.client.transition_model_version_stage(
+            name=model_name,
+            version=version,
+            stage="Staging",
+            archive_existing_versions=True
+        )
+    
+    def promote_to_production(self, model_name, version):
+        # Run validation suite before promoting
+        if self.validate_model(model_name, version):
+            self.client.transition_model_version_stage(
+                name=model_name,
+                version=version,
+                stage="Production",
+                archive_existing_versions=True
+            )
+            # Tag for easy retrieval
+            self.client.set_model_version_tag(model_name, version, "deployed_at", str(datetime.utcnow()))
+            self.client.set_model_version_tag(model_name, version, "deployed_by", "github-actions")
+    
+    def validate_model(self, model_name, version):
+        # Load model and run validation tests
+        model_uri = f"models:/{model_name}/{version}"
+        model = mlflow.pyfunc.load_model(model_uri)
+        
+        # Load validation dataset
+        X_val, y_val = load_validation_data()
+        
+        # Predict
+        preds = model.predict(X_val)
+        
+        # Checks
+        auc = roc_auc_score(y_val, preds)
+        latency = measure_latency(model, X_val.sample(100))
+        
+        checks = {
+            'auc_threshold': auc >= 0.82,
+            'latency_p99': latency['p99'] < 100,  # ms
+            'no_nan_predictions': not np.isnan(preds).any(),
+            'prediction_range': (preds >= 0).all() and (preds <= 1).all(),
+        }
+        
+        all_passed = all(checks.values())
+        logger.info(f"Validation checks: {checks}")
+        return all_passed</code></pre>
+
+                <h2>3. Serving Layer: FastAPI</h2>
+
+                <pre><code># serving/main.py
+from fastapi import FastAPI, HTTPException, BackgroundTasks, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from typing import List, Optional
+import mlflow.pyfunc
+import pandas as pd
+import numpy as np
+import time
+import logging
+from prometheus_client import Counter, Histogram, Gauge, generate_latest
+from starlette.responses import Response
+
+app = FastAPI(title="Vehicle Insurance Prediction API", version="1.0.0")
+
+# Prometheus metrics
+PREDICTION_COUNT = Counter('predictions_total', 'Total predictions', ['model_version', 'outcome'])
+PREDICTION_LATENCY = Histogram('prediction_latency_seconds', 'Prediction latency', ['model_version'])
+MODEL_VERSION_GAUGE = Gauge('model_version', 'Current model version', ['stage'])
+DRIFT_SCORE = Gauge('feature_drift_score', 'Population stability index', ['feature'])
+
+# Load production model
+client = MlflowClient()
+prod_version = client.get_latest_versions("vehicle-insurance-classifier", stages=["Production"])[0]
+model = mlflow.pyfunc.load_model(f"models:/vehicle-insurance-classifier/Production")
+MODEL_VERSION_GAUGE.labels(stage="production").set(int(prod_version.version))
+
+class PredictionRequest(BaseModel):
+    applicant_id: str
+    features: dict = Field(..., description="Feature dictionary")
+    return_probability: bool = True
+
+class BatchPredictionRequest(BaseModel):
+    requests: List[PredictionRequest]
+
+class PredictionResponse(BaseModel):
+    applicant_id: str
+    probability: float
+    prediction: int
+    model_version: str
+    latency_ms: float
+
+@app.post("/predict", response_model=PredictionResponse)
+async def predict(request: PredictionRequest):
+    start = time.time()
+    
+    try:
+        # Convert to DataFrame (single row)
+        X = pd.DataFrame([request.features])
+        
+        # Predict
+        proba = model.predict_proba(X)[0, 1] if hasattr(model, 'predict_proba') else model.predict(X)[0]
+        pred = int(proba >= 0.5)
+        
+        latency = (time.time() - start) * 1000
+        
+        # Metrics
+        PREDICTION_COUNT.labels(model_version=prod_version.version, outcome=str(pred)).inc()
+        PREDICTION_LATENCY.labels(model_version=prod_version.version).observe(time.time() - start)
+        
+        return PredictionResponse(
+            applicant_id=request.applicant_id,
+            probability=float(proba),
+            prediction=pred,
+            model_version=prod_version.version,
+            latency_ms=latency
+        )
+    except Exception as e:
+        logging.error(f"Prediction error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/predict/batch", response_model=List[PredictionResponse])
+async def predict_batch(request: BatchPredictionRequest):
+    start = time.time()
+    X = pd.DataFrame([r.features for r in request.requests])
+    
+    probas = model.predict_proba(X)[:, 1] if hasattr(model, 'predict_proba') else model.predict(X)
+    preds = (probas >= 0.5).astype(int)
+    
+    latency = (time.time() - start) * 1000
+    
+    responses = []
+    for i, req in enumerate(request.requests):
+        PREDICTION_COUNT.labels(model_version=prod_version.version, outcome=str(preds[i])).inc()
+        responses.append(PredictionResponse(
+            applicant_id=req.applicant_id,
+            probability=float(probas[i]),
+            prediction=int(preds[i]),
+            model_version=prod_version.version,
+            latency_ms=latency / len(request.requests)
+        ))
+    
+    return responses
+
+@app.get("/metrics")
+async def metrics():
+    return Response(generate_latest(), media_type="text/plain")
+
+@app.get("/health")
+async def health():
+    return {"status": "healthy", "model_version": prod_version.version}
+
+@app.post("/admin/reload-model")
+async def reload_model(background_tasks: BackgroundTasks):
+    background_tasks.add_task(reload_model_task)
+    return {"message": "Model reload triggered"}
+
+async def reload_model_task():
+    global model, prod_version
+    client = MlflowClient()
+    prod_version = client.get_latest_versions("vehicle-insurance-classifier", stages=["Production"])[0]
+    model = mlflow.pyfunc.load_model(f"models:/vehicle-insurance-classifier/Production")
+    MODEL_VERSION_GAUGE.labels(stage="production").set(int(prod_version.version))
+    logging.info(f"Model reloaded to version {prod_version.version}")</code></pre>
+
+                <h2>4. CI/CD with GitHub Actions</h2>
+
+                <pre><code># .github/workflows/mlops.yml
+name: MLOps Pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'training/**'
+      - 'serving/**'
+      - 'data/**'
+  workflow_dispatch:
+    inputs:
+      deploy_only:
+        type: boolean
+        default: false
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REPOSITORY: vehicle-insurance
+  ECS_SERVICE: insurance-api
+  ECS_CLUSTER: mlops-cluster
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r training/requirements.txt
+          pip install -r serving/requirements.txt
+      - name: Run unit tests
+        run: pytest tests/ -v --cov=src
+      - name: Run integration tests
+        run: pytest tests/integration/ -v
+      - name: Lint
+        run: ruff check . && black --check .
+
+  train:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_dispatch' || !github.event.inputs.deploy_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Train model
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+        run: |
+          python training/train.py --data-version latest
+      - name: Register model
+        run: python training/registry.py --promote-staging
+
+  build-serving:
+    needs: train
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: |
+          docker build -t ${{ env.ECR_REPOSITORY }}:serving-${{ github.sha }} ./serving
+      - name: Push to ECR
+        run: |
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:serving-${{ github.sha }}
+
+  deploy-staging:
+    needs: build-serving
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Deploy to ECS Staging
+        run: |
+          aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE }}-staging \
+            --task-definition staging-task-def \
+            --force-new-deployment
+      - name: Run smoke tests
+        run: |
+          sleep 30
+          curl -f https://staging-api.example.com/health
+          curl -X POST https://staging-api.example.com/predict -d '{"applicant_id":"test","features":{...}}'
+
+  promote-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Promote model to Production
+        run: python training/registry.py --promote-production
+      - name: Deploy to ECS Production
+        run: |
+          aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} \
+            --service ${{ env.ECS_SERVICE }}-prod \
+            --task-definition prod-task-def \
+            --force-new-deployment
+      - name: Run production smoke tests
+        run: |
+          sleep 30
+          curl -f https://api.example.com/health</code></pre>
+
+                <h2>5. Monitoring & Automated Retraining</h2>
+
+                <pre><code># monitoring/drift_detection.py
+import numpy as np
+from scipy.stats import ks_2samp, entropy
+import pandas as pd
+
+class DriftDetector:
+    def __init__(self, reference_data, features):
+        self.reference = reference_data[features]
+        self.features = features
+    
+    def compute_psi(self, current_data, buckets=10):
+        """Population Stability Index"""
+        psi_values = {}
+        for feat in self.features:
+            ref_vals = self.reference[feat].dropna()
+            cur_vals = current_data[feat].dropna()
+            
+            # Quantile-based binning
+            quantiles = np.linspace(0, 1, buckets + 1)
+            bins = np.unique(np.quantile(ref_vals, quantiles))
+            if len(bins) < 2:
+                psi_values[feat] = 0
+                continue
+            
+            ref_hist, _ = np.histogram(ref_vals, bins=bins, density=True)
+            cur_hist, _ = np.histogram(cur_vals, bins=bins, density=True)
+            
+            # Avoid division by zero
+            ref_hist = np.where(ref_hist == 0, 1e-6, ref_hist)
+            cur_hist = np.where(cur_hist == 0, 1e-6, cur_hist)
+            
+            psi = np.sum((cur_hist - ref_hist) * np.log(cur_hist / ref_hist))
+            psi_values[feat] = psi
+        
+        return psi_values
+    
+    def check_drift(self, current_data, threshold=0.2):
+        psi = self.compute_psi(current_data)
+        drifted = {f: v for f, v in psi.items() if v > threshold}
+        
+        # Update Prometheus
+        for feat, value in psi.items():
+            DRIFT_SCORE.labels(feature=feat).set(value)
+        
+        return {
+            'drift_detected': len(drifted) > 0,
+            'drifted_features': drifted,
+            'all_psi': psi
+        }
+
+# Automated retraining trigger
+class RetrainingScheduler:
+    def __init__(self, drift_detector, ingestion):
+        self.drift_detector = drift_detector
+        self.ingestion = ingestion
+    
+    def check_and_trigger(self):
+        # Get recent data (last 7 days)
+        recent = self.ingestion.get_training_data(
+            start_date=datetime.utcnow() - timedelta(days=7)
+        )
+        
+        if len(recent) < 1000:
+            return {'triggered': False, 'reason': 'Insufficient new data'}
+        
+        drift_result = self.drift_detector.check_drift(recent)
+        
+        if drift_result['drift_detected']:
+            # Trigger retraining workflow
+            self.trigger_retraining(drift_result)
+            return {'triggered': True, 'drift': drift_result}
+        
+        return {'triggered': False, 'drift': drift_result}
+    
+    def trigger_retraining(self, drift_info):
+        # Call GitHub Actions workflow_dispatch
+        import requests
+        requests.post(
+            'https://api.github.com/repos/owner/repo/actions/workflows/mlops.yml/dispatches',
+            headers={'Authorization': f'token {GITHUB_TOKEN}'},
+            json={'ref': 'main', 'inputs': {'retrain_reason': 'data_drift'}}
+        )</code></pre>
+
+                <h2>6. Infrastructure as Code (Terraform)</h2>
+                <pre><code># terraform/ecs.tf
+resource "aws_ecs_cluster" "mlops" {
+  name = "mlops-cluster"
+  
+  setting {
+    name  = "containerInsights"
+    value = "enabled"
+  }
+}
+
+resource "aws_ecs_task_definition" "api" {
+  family                   = "insurance-api"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = "512"
+  memory                   = "1024"
+  execution_role_arn       = aws_iam_role.ecs_execution.arn
+  task_role_arn            = aws_iam_role.ecs_task.arn
+
+  container_definitions = jsonencode([{
+    name      = "api"
+    image     = "${aws_ecr_repository.api.repository_url}:serving-${var.image_tag}"
+    portMappings = [{ containerPort = 8000, protocol = "tcp" }]
+    environment = [
+      { name = "MLFLOW_TRACKING_URI", value = var.mlflow_uri },
+      { name = "MONGO_URI", value = var.mongo_uri },
+      { name = "AWS_REGION", value = var.aws_region }
+    ]
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        "awslogs-group"         = "/ecs/insurance-api"
+        "awslogs-region"        = var.aws_region
+        "awslogs-stream-prefix" = "api"
+      }
+    }
+    healthCheck = {
+      command  = ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval = 30
+      timeout  = 5
+      retries  = 3
+    }
+  }]
+}
+
+resource "aws_ecs_service" "api_prod" {
+  name            = "insurance-api-prod"
+  cluster         = aws_ecs_cluster.mlops.id
+  task_definition = aws_ecs_task_definition.api.arn
+  desired_count   = 3
+  launch_type     = "FARGATE"
+  network_configuration {
+    subnets         = var.private_subnets
+    security_groups = [aws_security_group.ecs.id]
+    assign_public_ip = false
+  }
+  load_balancer {
+    target_group_arn = aws_lb_target_group.api.arn
+    container_name   = "api"
+    container_port   = 8000
+  }
+  deployment_controller {
+    type = "ECS"
+  }
+  deployment_maximum_percent = 200
+  deployment_minimum_healthy_percent = 100
+}</code></pre>
+
+                <h2>Key Metrics & Results</h2>
+
+                <table>
+                    <thead>
+                        <tr><th>Metric</th><th>Target</th><th>Achieved</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Inference Latency (p99)</td><td>< 100ms</td><td>42ms</td></tr>
+                        <tr><td>Model AUC</td><td>> 0.82</td><td>0.847</td></tr>
+                        <tr><td>Deployment Frequency</td><td>Weekly</td><td>On-demand</td></tr>
+                        <tr><td>Rollback Time</td><td>< 5 min</td><td>2 min</td></tr>
+                        <tr><td>Data Freshness</td><td>< 24h</td><td>6h</td></tr>
+                        <tr><td>Drift Detection Recall</td><td>> 90%</td><td>94%</td></tr>
+                    </tbody>
+                </table>
+
+                <h2>Lessons Learned</h2>
+                <ol>
+                    <li><strong>MLflow Model Registry is essential.</strong> Staging → Production promotion with validation gates prevents bad deployments.</li>
+                    <li><strong>Feature store prevents training-serving skew.</strong> Same feature computation code used in training and inference.</li>
+                    <li><strong>Contract testing for API.</strong> Pydantic schemas + generated OpenAPI spec = automatic client validation.</li>
+                    <li><strong>Observability from day one.</strong> Prometheus metrics + structured logging + distributed tracing (OpenTelemetry) saves debugging hours.</li>
+                    <li><strong>Automated retraining needs guardrails.</strong> Minimum data volume, performance thresholds, and manual approval for production promotion.</li>
+                    <li><strong>Cost optimization matters.</strong> Fargate Spot for training jobs, scheduled scaling for serving, S3 Intelligent Tiering for artifacts.</li>
+                </ol>
+
+                <hr class="my-12" style="border-color: var(--border-primary);">
+
+                <div class="bg-navy-800/50 border border-navy-700 rounded-xl p-6" style="background: var(--bg-secondary) !important; border-color: var(--border-primary) !important;">
+                    <h3 class="text-lg font-bold text-white mb-3">About the Author</h3>
+                    <p class="text-slate-300" style="color: var(--text-secondary) !important;">
+                        Nitesh Kumar is an Applied AI Engineer at iHub-Data, IIIT Hyderabad. He built this end-to-end MLOps pipeline for vehicle insurance prediction as part of his portfolio. Connect on <a href="https://linkedin.com/in/niteshdiat" target="_blank" rel="noopener noreferrer">LinkedIn</a> or <a href="https://github.com/nit0511" target="_blank" rel="noopener noreferrer">GitHub</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <footer class="py-8 px-6 border-t" style="border-color: var(--border-primary) !important; background: var(--bg-primary) !important;">
+        <div class="max-w-4xl mx-auto text-center text-sm text-slate-500" style="color: var(--text-muted) !important;">
+            Built with <span class="text-teal-400">♥</span> by Nitesh Kumar • <a href="../index.html" class="hover:text-teal-400 transition-colors">Back to Portfolio</a>
+        </div>
+    </footer>
+
+    <script defer data-domain="nit0511.github.io" src="https://plausible.io/js/script.js"></script>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const html = document.documentElement;
+
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            sunIcon.classList.toggle('hidden', theme !== 'light');
+            moonIcon.classList.toggle('hidden', theme !== 'dark');
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+    </script>
+</body>
+</html>

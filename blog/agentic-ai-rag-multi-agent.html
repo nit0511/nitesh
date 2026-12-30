@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Building Agentic AI Systems: From RAG to Multi-Agent Orchestration - A deep dive into designing agentic workflows for production systems">
+    <meta name="theme-color" content="#0a192f">
+    <title>Building Agentic AI Systems: From RAG to Multi-Agent Orchestration | Nitesh Kumar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: { 950: '#020c1b', 900: '#0a192f', 800: '#112240', 700: '#1d2d44' },
+                        light: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e2e8f0', 300: '#cbd5e1', 400: '#94a3b8', 500: '#64748b', 600: '#475569', 700: '#334155', 800: '#1e293b', 900: '#0f172a', 950: '#020617' },
+                        teal: { 400: '#64ffda', 500: '#1de9b6', 600: '#00bfa5' },
+                    },
+                    fontFamily: { sans: ['Space Grotesk', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --navy-950: #020c1b; --navy-900: #0a192f; --navy-800: #112240; --navy-700: #1d2d44;
+            --teal-400: #64ffda; --teal-500: #1de9b6; --teal-600: #00bfa5;
+            --light-50: #f8fafc; --light-100: #f1f5f9; --light-200: #e2e8f0; --light-300: #cbd5e1;
+            --light-400: #94a3b8; --light-500: #64748b; --light-600: #475569; --light-700: #334155;
+            --light-800: #1e293b; --light-900: #0f172a; --light-950: #020617;
+        }
+        [data-theme="light"] {
+            --navy-950: #f8fafc; --navy-900: #f1f5f9; --navy-800: #e2e8f0; --navy-700: #cbd5e0;
+            --teal-400: #00bfa5; --teal-500: #00bfa5; --teal-600: #009988;
+            --bg-primary: #ffffff; --bg-secondary: #f8fafc; --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a; --text-secondary: #334155; --text-muted: #64748b;
+            --border-primary: #e2e8f0; --border-secondary: #cbd5e1;
+        }
+        [data-theme="dark"] {
+            --bg-primary: #0a192f; --bg-secondary: #112240; --bg-tertiary: #1d2d44;
+            --text-primary: #ccd6f6; --text-secondary: #a8b2d1; --text-muted: #8892b0;
+            --border-primary: #1d2d44; --border-secondary: #2d3d54;
+        }
+        * { scroll-behavior: smooth; }
+        html { scroll-padding-top: 80px; }
+        body { font-family: 'Space Grotesk', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); transition: background-color 0.3s ease, color 0.3s ease; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--teal-400); }
+        .gradient-text { background: linear-gradient(90deg, var(--teal-400), #a855f7, var(--teal-400)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient 3s ease infinite; }
+        @keyframes gradient { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .prose { max-width: none; }
+        .prose h2 { font-size: 1.875rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem; }
+        .prose h3 { font-size: 1.5rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; color: var(--text-primary); }
+        .prose p { margin-bottom: 1.25rem; line-height: 1.8; color: var(--text-secondary); }
+        .prose code { background: var(--bg-tertiary); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875em; color: var(--teal-400); }
+        .prose pre { background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: 0.75rem; padding: 1.5rem; overflow-x: auto; margin: 1.5rem 0; }
+        .prose pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.875rem; line-height: 1.7; }
+        .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1.25rem; }
+        .prose ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1.25rem; }
+        .prose li { margin-bottom: 0.5rem; color: var(--text-secondary); line-height: 1.7; }
+        .prose a { color: var(--teal-400); text-decoration: underline; text-underline-offset: 2px; }
+        .prose blockquote { border-left: 3px solid var(--teal-400); padding-left: 1rem; margin: 1.5rem 0; color: var(--text-muted); font-style: italic; }
+        .prose img { border-radius: 0.75rem; margin: 1.5rem 0; border: 1px solid var(--border-primary); }
+        .prose table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
+        .prose th, .prose td { border: 1px solid var(--border-primary); padding: 0.75rem; text-align: left; }
+        .prose th { background: var(--bg-tertiary); font-weight: 600; }
+        .theme-toggle { transition: all 0.3s ease; }
+        .theme-toggle:hover { background: var(--bg-tertiary); }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+        :focus-visible { outline: 2px solid var(--teal-400); outline-offset: 2px; }
+        ::selection { background: rgba(100, 255, 218, 0.3); color: var(--navy-950); }
+        [data-theme="light"] ::selection { background: rgba(0, 191, 165, 0.3); color: var(--light-950); }
+        @media print { nav, footer, .theme-toggle, .back-link { display: none !important; } body { background: white !important; color: black !important; } a { text-decoration: none; color: black !important; } }
+    </style>
+</head>
+<body class="min-h-screen" style="background: var(--bg-primary);">
+    <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-all duration-300" style="background: var(--bg-primary) !important; border-color: var(--border-primary) !important;">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="../index.html" class="font-mono text-teal-400 font-semibold text-lg tracking-wider hover:text-teal-300 transition-colors flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span>NITESH<span class="text-slate-400">.K</span></span>
+            </a>
+            <button id="theme-toggle" class="theme-toggle p-2 rounded-lg flex items-center justify-center" aria-label="Toggle theme" style="background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-primary);">
+                <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <article class="pt-32 pb-16 px-6">
+        <div class="max-w-4xl mx-auto">
+            <header class="mb-12">
+                <div class="flex items-center space-x-2 text-sm mb-4">
+                    <span class="px-2 py-1 bg-teal-400/10 border border-teal-400/30 text-teal-400 font-medium rounded-full" style="background: rgba(100, 255, 218, 0.1) !important; border-color: rgba(100, 255, 218, 0.3) !important;">Agentic AI</span>
+                    <span class="px-2 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-400 font-medium rounded-full" style="background: rgba(168, 85, 247, 0.1) !important; border-color: rgba(168, 85, 247, 0.3) !important;">RAG</span>
+                    <span class="px-2 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-400 font-medium rounded-full" style="background: rgba(249, 115, 22, 0.1) !important; border-color: rgba(249, 115, 22, 0.3) !important;">Architecture</span>
+                    <span class="px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-medium rounded-full" style="background: rgba(6, 182, 212, 0.1) !important; border-color: rgba(6, 182, 212, 0.3) !important;">LLMs</span>
+                </div>
+                <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6 gradient-text">Building Agentic AI Systems: From RAG to Multi-Agent Orchestration</h1>
+                <div class="flex flex-wrap items-center gap-6 text-sm text-slate-400" style="color: var(--text-muted) !important;">
+                    <time datetime="2026-12-15">December 15, 2026</time>
+                    <span>•</span>
+                    <span class="font-mono">12 min read</span>
+                    <span>•</span>
+                    <a href="../index.html#blog" class="hover:text-teal-400 transition-colors">← Back to Blog</a>
+                </div>
+            </header>
+
+            <div class="prose" style="color: var(--text-secondary);">
+                <p class="text-xl leading-relaxed mb-8" style="color: var(--text-secondary); border-left: 3px solid var(--teal-400); padding-left: 1.5rem; background: var(--bg-secondary); border-radius: 0 0.75rem 0.75rem 0;">
+                    A deep dive into designing agentic workflows that go beyond simple retrieval — covering planner agents, tool use, memory systems, and evaluation strategies for production deployments.
+                </p>
+
+                <h2>Introduction: Beyond Basic RAG</h2>
+                <p>Retrieval-Augmented Generation (RAG) has become the de facto standard for grounding LLMs in external knowledge. But as we push toward more autonomous AI systems, simple retrieve-and-generate pipelines hit fundamental limitations: they can't plan multi-step operations, they lack persistent memory across sessions, and they can't dynamically decide which tools to use based on intermediate results.</p>
+                <p>This article explores the architectural patterns for building <strong>agentic AI systems</strong> — systems where LLMs act as reasoning engines that orchestrate tools, maintain state, and decompose complex tasks into executable plans. We'll cover the evolution from basic RAG to multi-agent orchestration, with practical insights from building the <strong>India Data Agentic AI Platform</strong> at IIIT Hyderabad.</p>
+
+                <h2>The Agentic Spectrum</h2>
+                <p>Not all "agentic" systems are created equal. Here's how I categorize the progression:</p>
+
+                <h3>Level 1: Augmented Generation (Basic RAG)</h3>
+                <ul>
+                    <li>Single retrieval → generation pass</li>
+                    <li>Fixed prompt templates</li>
+                    <li>No decision-making capability</li>
+                    <li>Stateless, request-response pattern</li>
+                </ul>
+
+                <h3>Level 2: Tool-Using Agents</h3>
+                <ul>
+                    <li>LLM decides which tools to call</li>
+                    <li>Tools: search, calculator, code execution, API calls</li>
+                    <li>Single-agent, sequential reasoning</li>
+                    <li>Examples: LangChain Agents, OpenAI Function Calling</li>
+                </ul>
+
+                <h3>Level 3: Planning Agents</h3>
+                <ul>
+                    <li>Decompose complex goals into subtasks</li>
+                    <li>Maintain execution state and adapt plans</li>
+                    <li>Handle failures with retry/fallback logic</li>
+                    <li>Examples: ReAct, Plan-and-Execute, LATS</li>
+                </ul>
+
+                <h3>Level 4: Multi-Agent Systems</h3>
+                <ul>
+                    <li>Specialized agents with distinct roles</li>
+                    <li>Inter-agent communication protocols</li>
+                    <li>Shared memory and knowledge bases</li>
+                    <li>Emergent behaviors from collaboration</li>
+                </ul>
+
+                <h2>Core Architectural Components</h2>
+
+                <h3>1. The Planner Agent</h3>
+                <p>The planner is the "brain" that decomposes user intent into an execution graph. Key design decisions:</p>
+
+                <pre><code># Planner Prompt Structure (simplified)
+SYSTEM = """You are a task planner. Given a user query and available tools,
+output a JSON execution plan with:
+- steps: array of {tool, args, depends_on}
+- reasoning: why this plan addresses the query
+- success_criteria: how to verify completion"""
+
+def plan(query: str, tools: List[Tool]) -> ExecutionPlan:
+    prompt = f"{SYSTEM}\n\nTools: {tools}\nQuery: {query}"
+    response = llm.generate(prompt, response_format="json")
+    return parse_plan(response)</code></pre>
+
+                <p><strong>Key insight:</strong> Separate planning from execution. The planner should output a structured plan (DAG), and a separate executor handles tool invocation, retries, and state management. This enables observability and debugging.</p>
+
+                <h3>2. Tool Abstraction Layer</h3>
+                <p>Tools should be first-class citizens with consistent interfaces:</p>
+
+                <pre><code>from abc import ABC, abstractmethod
+from typing import Any, Dict
+from pydantic import BaseModel
+
+class ToolResult(BaseModel):
+    success: bool
+    data: Any
+    error: str | None = None
+    metadata: Dict = {}
+
+class BaseTool(ABC):
+    name: str
+    description: str
+    parameters: Dict  # JSON Schema
+
+    @abstractmethod
+    async def execute(self, **kwargs) -> ToolResult:
+        pass
+
+# Example: Vector Search Tool
+class VectorSearchTool(BaseTool):
+    name = "vector_search"
+    description = "Search knowledge base for relevant documents"
+    parameters = {
+        "type": "object",
+        "properties": {
+            "query": {"type": "string"},
+            "top_k": {"type": "integer", "default": 5},
+            "filters": {"type": "object"}
+        },
+        "required": ["query"]
+    }
+
+    async def execute(self, query: str, top_k: int = 5, filters: dict = None):
+        results = await vector_db.search(query, top_k, filters)
+        return ToolResult(success=True, data=results)</code></pre>
+
+                <h3>3. Memory Systems</h3>
+                <p>Production agents need multiple memory types:</p>
+
+                <table>
+                    <thead>
+                        <tr><th>Memory Type</th><th>Purpose</th><th>Implementation</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Short-term (Context)</td><td>Current conversation + plan state</td><td>In-context, sliding window</td></tr>
+                        <tr><td>Working Memory</td><td>Intermediate results, tool outputs</td><td>Structured state object</td></tr>
+                        <tr><td>Episodic Memory</td><td>Past interactions, learned patterns</td><td>Vector DB + summarization</td></tr>
+                        <tr><td>Semantic Memory</td><td>Domain knowledge, facts</td><td>Knowledge graph / RAG</td></tr>
+                        <tr><td>Procedural Memory</td><td>Skills, workflows, best practices</td><td>Prompt templates + few-shot</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>4. Multi-Agent Orchestration</h3>
+                <p>For the India Data Platform, we use a supervisor-worker pattern:</p>
+
+                <pre><code>class AgentOrchestrator:
+    def __init__(self):
+        self.agents = {
+            "planner": PlannerAgent(),
+            "retriever": RetrieverAgent(),
+            "synthesizer": SynthesizerAgent(),
+            "validator": ValidatorAgent(),
+            "domain_expert": DomainExpertAgent()  # healthcare, agriculture, etc.
+        }
+        self.message_bus = MessageBus()
+
+    async def execute(self, query: str) -> AgentResponse:
+        # 1. Planner creates execution plan
+        plan = await self.agents["planner"].plan(query)
+
+        # 2. Execute steps with dependency resolution
+        results = await self.execute_plan(plan)
+
+        # 3. Synthesizer composes final answer
+        answer = await self.agents["synthesizer"].synthesize(
+            query, plan, results
+        )
+
+        # 4. Validator checks quality
+        validation = await self.agents["validator"].validate(answer)
+
+        return AgentResponse(answer=answer, validation=validation, trace=plan.trace)</code></pre>
+
+                <h2>Communication Patterns</h2>
+
+                <h3>Sequential (Pipeline)</h3>
+                <p>Agent A → Agent B → Agent C. Simple, predictable, but brittle.</p>
+
+                <h3>Parallel (Fan-out/Fan-in)</h3>
+                <p>Multiple agents work independently, results aggregated. Good for independent subtasks.</p>
+
+                <h3>Hierarchical (Supervisor-Worker)</h3>
+                <p>Supervisor delegates to specialists, aggregates results. Our preferred pattern.</p>
+
+                <h3>Peer-to-Peer (Collaborative)</h3>
+                <p>Agents negotiate and iterate. Powerful but harder to debug.</p>
+
+                <h2>Evaluation Strategies</h2>
+                <p>Agentic systems need evaluation beyond accuracy:</p>
+
+                <pre><code>class AgentEvaluator:
+    def __init__(self):
+        self.metrics = {
+            "task_completion": TaskCompletionMetric(),
+            "tool_accuracy": ToolAccuracyMetric(),
+            "planning_quality": PlanningQualityMetric(),
+            "latency_p50": LatencyMetric(percentile=50),
+            "latency_p99": LatencyMetric(percentile=99),
+            "cost_per_task": CostMetric(),
+            "hallucination_rate": HallucinationMetric(),
+        }
+
+    def evaluate(self, trace: ExecutionTrace) -> EvaluationReport:
+        return {name: metric.compute(trace) for name, metric in self.metrics.items()}
+
+# LLM-as-Judge for qualitative metrics
+PLANNING_QUALITY_PROMPT = """Rate the execution plan (1-5) on:
+- Completeness: Does it address all aspects of the query?
+- Efficiency: Minimal redundant steps?
+- Robustness: Handles likely failure modes?
+- Clarity: Unambiguous step definitions?"""</code></pre>
+
+                <h2>Production Considerations</h2>
+
+                <h3>Observability</h3>
+                <ul>
+                    <li>Trace every decision: tool selection, arguments, results</li>
+                    <li>Log structured events for debugging and analytics</li>
+                    <li>Dashboard for latency, cost, success rates per agent</li>
+                </ul>
+
+                <h3>Guardrails</h3>
+                <ul>
+                    <li>Max iterations / recursion depth limits</li>
+                    <li>Tool call budget (cost control)</li>
+                    <li>Output validation before user-facing responses</li>
+                    <li>PII detection and redaction</li>
+                </ul>
+
+                <h3>Human-in-the-Loop</h3>
+                <ul>
+                    <li>Escalation triggers for low-confidence decisions</li>
+                    <li>Approval workflows for high-stakes actions</li>
+                    <li>Feedback collection for continuous improvement</li>
+                </ul>
+
+                <h2>Lessons Learned</h2>
+                <ol>
+                    <li><strong>Start simple.</strong> Basic RAG handles 80% of queries. Add agents only when needed.</li>
+                    <li><strong>Structure everything.</strong> Unstructured agent outputs are debugging nightmares. Use Pydantic/JSON schemas everywhere.</li>
+                    <li><strong>Separate concerns.</strong> Planning ≠ Execution ≠ Validation. Each deserves its own prompt, model, and evaluation.</li>
+                    <li><strong>Invest in evals early.</strong> You can't improve what you can't measure. Build evaluation harnesses before adding features.</li>
+                    <li><strong>Domain experts as agents.</strong> For India Data, we have specialized agents per domain (healthcare, agriculture) with domain-specific prompts and tool access.</li>
+                </ol>
+
+                <h2>Future Directions</h2>
+                <ul>
+                    <li><strong>Self-improving agents:</strong> Agents that analyze their own traces and propose prompt/tool improvements</li>
+                    <li><strong>Long-horizon planning:</strong> Hierarchical task networks for multi-day workflows</li>
+                    <li><strong>Multi-modal agents:</strong> Vision + language for diagram understanding, chart analysis</li>
+                    <li><strong>Agent swarms:</strong> Dynamic agent spawning based on task complexity</li>
+                </ul>
+
+                <hr class="my-12" style="border-color: var(--border-primary);">
+
+                <div class="bg-navy-800/50 border border-navy-700 rounded-xl p-6" style="background: var(--bg-secondary) !important; border-color: var(--border-primary) !important;">
+                    <h3 class="text-lg font-bold text-white mb-3">About the Author</h3>
+                    <p class="text-slate-300" style="color: var(--text-secondary) !important;">
+                        Nitesh Kumar is an Applied AI Engineer at iHub-Data, IIIT Hyderabad, building the India Data Agentic AI Platform. He specializes in Computer Vision, Agentic AI, and Edge Deployment. Connect on <a href="https://linkedin.com/in/niteshdiat" target="_blank" rel="noopener noreferrer">LinkedIn</a> or <a href="https://github.com/nit0511" target="_blank" rel="noopener noreferrer">GitHub</a>.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <footer class="py-8 px-6 border-t" style="border-color: var(--border-primary) !important; background: var(--bg-primary) !important;">
+        <div class="max-w-4xl mx-auto text-center text-sm text-slate-500" style="color: var(--text-muted) !important;">
+            Built with <span class="text-teal-400">♥</span> by Nitesh Kumar • <a href="../index.html" class="hover:text-teal-400 transition-colors">Back to Portfolio</a>
+        </div>
+    </footer>
+
+    <script defer data-domain="nit0511.github.io" src="https://plausible.io/js/script.js"></script>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const html = document.documentElement;
+
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            sunIcon.classList.toggle('hidden', theme !== 'light');
+            moonIcon.classList.toggle('hidden', theme !== 'dark');
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+    </script>
+</body>
+</html>
