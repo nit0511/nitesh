@@ -366,8 +366,8 @@
     <!-- Navigation -->
     <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-navy-950/80 backdrop-blur-md border-b border-navy-700 transition-all duration-300" style="background: var(--bg-primary) !important; border-color: var(--border-primary) !important;">
         <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="#" class="font-mono text-teal-400 font-semibold text-lg tracking-wider hover:text-teal-300 transition-colors">
-                NITESH<span class="text-slate-400">.K</span>
+            <a href="#" class="font-mono text-accent font-semibold text-lg tracking-wider hover-text-accent transition-colors">
+                NITESH<span class="text-muted">.K</span>
             </a>
             
             <div class="hidden md:flex items-center space-x-8">
@@ -446,7 +446,7 @@
                 <div class="relative animate-fade-in" style="animation-delay: 0.3s;">
                     <div class="relative">
                         <div class="absolute -inset-4 bg-gradient-to-r from-teal-400/20 to-purple-500/20 rounded-2xl blur-2xl"></div>
-                        <div class="relative bg-navy-800/50 border border-navy-700 rounded-2xl p-6 md:p-8 backdrop-blur-sm profile-img" style="background: var(--bg-secondary) !important; border-color: var(--border-primary) !important;">
+                        <div class="relative bg-secondary border border-primary rounded-2xl p-6 md:p-8 backdrop-blur-sm profile-img">
                             <div class="grid grid-cols-2 gap-4 md:gap-6">
                                 <div class="col-span-2">
                                     <p class="font-mono text-accent text-xs uppercase tracking-wider mb-2">Current Focus</p>
@@ -489,7 +489,7 @@
 
         <!-- Scroll indicator -->
         <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <svg class="w-6 h-6 text-teal-400/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+            <svg class="w-6 h-6 text-accent/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
         </div>
     </section>
 
@@ -507,16 +507,16 @@
                         <h3 class="text-2xl font-bold text-primary mb-6">Professional Journey</h3>
                         <div class="space-y-6 text-secondary leading-relaxed">
                             <p>
-                                I'm an <strong class="text-white">Applied AI Engineer</strong> currently working at <strong class="text-teal-400">iHub-Data, IIIT Hyderabad</strong>, where I contribute to building an <strong class="text-white">Agentic AI Platform</strong> designed to make India's AI and data ecosystem more accessible through intelligent query handling and AI-assisted discovery.
+                                I'm an <strong class="text-primary">Applied AI Engineer</strong> currently working at <strong class="text-accent">iHub-Data, IIIT Hyderabad</strong>, where I contribute to building an <strong class="text-primary">Agentic AI Platform</strong> designed to make India's AI and data ecosystem more accessible through intelligent query handling and AI-assisted discovery.
                             </p>
                             <p>
-                                My expertise spans <strong class="text-teal-400">Computer Vision</strong>, <strong class="text-teal-400">Machine Learning</strong>, <strong class="text-teal-400">Deep Learning</strong>, and emerging <strong class="text-teal-400">Generative AI</strong> technologies. I've developed production-ready systems for object detection and tracking (YOLO, DeepSORT), depth estimation (stereo and monocular), image restoration, and most recently, RAG-based knowledge retrieval and agentic AI workflows.
+                                My expertise spans <strong class="text-accent">Computer Vision</strong>, <strong class="text-accent">Machine Learning</strong>, <strong class="text-accent">Deep Learning</strong>, and emerging <strong class="text-accent">Generative AI</strong> technologies. I've developed production-ready systems for object detection and tracking (YOLO, DeepSORT), depth estimation (stereo and monocular), image restoration, and most recently, RAG-based knowledge retrieval and agentic AI workflows.
                             </p>
                             <p>
-                                Previously, as a <strong class="text-white">Junior Research Fellow</strong> at <strong class="text-teal-400">TIH-TIDF, IIT Guwahati</strong> and <strong class="text-teal-400">SoR Lab, DIAT Pune</strong>, I conducted research on underwater vision-based surveillance — tackling challenging visual conditions for object detection, tracking, and depth estimation. This work resulted in publications at <strong class="text-white">CODE-AI 2024</strong> and <strong class="text-white">RCRM 2024</strong>.
+                                Previously, as a <strong class="text-primary">Junior Research Fellow</strong> at <strong class="text-accent">TIH-TIDF, IIT Guwahati</strong> and <strong class="text-accent">SoR Lab, DIAT Pune</strong>, I conducted research on underwater vision-based surveillance — tackling challenging visual conditions for object detection, tracking, and depth estimation. This work resulted in publications at <strong class="text-primary">CODE-AI 2024</strong> and <strong class="text-primary">RCRM 2024</strong>.
                             </p>
                             <p>
-                                I hold an <strong class="text-white">M.Tech in Robotics</strong> (CGPA: 8.53) from <strong class="text-teal-400">Defence Institute of Advanced Technology, Pune</strong> and a B.Tech in Mechanical Engineering. My approach combines research rigor with production engineering — from reading papers and experimenting with novel architectures to deploying optimized models on edge devices like NVIDIA Jetson.
+                                I hold an <strong class="text-primary">M.Tech in Robotics</strong> (CGPA: 8.53) from <strong class="text-accent">Defence Institute of Advanced Technology, Pune</strong> and a B.Tech in Mechanical Engineering. My approach combines research rigor with production engineering — from reading papers and experimenting with novel architectures to deploying optimized models on edge devices like NVIDIA Jetson.
                             </p>
                         </div>
                     </div>
@@ -1441,17 +1441,17 @@
             
             card.innerHTML = `
                 <div class="flex items-center justify-between mb-3">
-                    <span class="px-2 py-1 bg-teal-400/10 border border-teal-400/30 text-teal-400 text-xs font-medium rounded-full" style="background: rgba(100, 255, 218, 0.1) !important; border-color: rgba(100, 255, 218, 0.3) !important;">${post.tags[0]}</span>
-                    <time class="text-slate-400 text-xs font-mono" datetime="${post.date}" style="color: var(--text-muted) !important;">${post.date}</time>
+                    <span class="px-2 py-1 bg-teal-400/10 border border-teal-400/30 text-accent text-xs font-medium rounded-full" style="background: rgba(100, 255, 218, 0.1) !important; border-color: rgba(100, 255, 218, 0.3) !important;">${post.tags[0]}</span>
+                    <time class="text-muted text-xs font-mono" datetime="${post.date}">${post.date}</time>
                 </div>
-                <h3 class="text-lg font-bold text-white mb-2 line-clamp-2">${post.title}</h3>
-                <p class="text-slate-400 text-sm leading-relaxed mb-4 line-clamp-3" style="color: var(--text-secondary) !important;">${post.excerpt}</p>
+                <h3 class="text-lg font-bold text-primary mb-2 line-clamp-2">${post.title}</h3>
+                <p class="text-muted text-sm leading-relaxed mb-4 line-clamp-3">${post.excerpt}</p>
                 <div class="flex flex-wrap gap-2 mb-4">
-                    ${post.tags.slice(1).map(tag => `<span class="skill-tag px-2 py-0.5 bg-navy-900 border border-navy-700 rounded-full text-xs text-slate-300" style="background: var(--bg-tertiary) !important; border-color: var(--border-primary) !important; color: var(--text-secondary) !important;">${tag}</span>`).join('')}
+                    ${post.tags.slice(1).map(tag => `<span class="skill-tag px-2 py-0.5 bg-tertiary border border-primary rounded-full text-xs text-secondary">${tag}</span>`).join('')}
                 </div>
-                <div class="flex items-center justify-between pt-4 border-t" style="border-color: var(--border-primary) !important;">
-                    <span class="text-slate-400 text-xs font-mono" style="color: var(--text-muted) !important;">${post.readTime} read</span>
-                    <a href="${post.link}" class="text-teal-400 hover:text-teal-300 text-sm font-medium flex items-center space-x-1 transition-colors">
+                <div class="flex items-center justify-between pt-4 border-t border-primary">
+                    <span class="text-muted text-xs font-mono">${post.readTime} read</span>
+                    <a href="${post.link}" class="text-accent hover-text-accent text-sm font-medium flex items-center space-x-1 transition-colors">
                         <span>Read more</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                     </a>
