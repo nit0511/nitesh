@@ -27,65 +27,290 @@
     </script>
     <style>
         :root {
-            --navy-950: #020c1b; --navy-900: #0a192f; --navy-800: #112240; --navy-700: #1d2d44;
-            --teal-400: #64ffda; --teal-500: #1de9b6; --teal-600: #00bfa5;
-            --light-50: #f8fafc; --light-100: #f1f5f9; --light-200: #e2e8f0; --light-300: '#cbd5e1';
-            --light-400: '#94a3b8'; --light-500: '#64748b'; --light-600: '#475569'; --light-700: '#334155';
-            --light-800: '#1e293b'; --light-900: '#0f172a'; --light-950: '#020617';
+            --navy-950: #020c1b;
+            --navy-900: #0a192f;
+            --navy-800: #112240;
+            --navy-700: #1d2d44;
+            --teal-400: #64ffda;
+            --teal-500: #1de9b6;
+            --teal-600: #00bfa5;
+            --slate-850: #1e2a3a;
+            --light-50: #f8fafc;
+            --light-100: #f1f5f9;
+            --light-200: #e2e8f0;
+            --light-300: #cbd5e1;
+            --light-400: #94a3b8;
+            --light-500: #64748b;
+            --light-600: #475569;
+            --light-700: #334155;
+            --light-800: #1e293b;
+            --light-900: #0f172a;
+            --light-950: #020617;
         }
+
         [data-theme="light"] {
-            --navy-950: '#f8fafc'; --navy-900: '#f1f5f9'; --navy-800: '#e2e8f0'; --navy-700: '#cbd5e0';
-            --teal-400: '#00bfa5'; --teal-500: '#00bfa5'; --teal-600: '#009988';
-            --bg-primary: '#ffffff'; --bg-secondary: '#f8fafc'; --bg-tertiary: '#f1f5f9';
-            --text-primary: '#0f172a'; --text-secondary: '#334155'; --text-muted: '#64748b';
-            --border-primary: '#e2e8f0'; --border-secondary: '#cbd5e1';
+            --navy-950: #f8fafc;
+            --navy-900: #f1f5f9;
+            --navy-800: #e2e8f0;
+            --navy-700: #cbd5e1;
+            --teal-400: #00bfa5;
+            --teal-500: #00bfa5;
+            --teal-600: #009988;
+            --slate-850: #f1f5f9;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --border-primary: #e2e8f0;
+            --border-secondary: #cbd5e1;
         }
+
         [data-theme="dark"] {
-            --bg-primary: '#0a192f'; --bg-secondary: '#112240'; --bg-tertiary: '#1d2d44';
-            --text-primary: '#ccd6f6'; --text-secondary: '#a8b2d1'; --text-muted: '#8892b0';
-            --border-primary: '#1d2d44'; --border-secondary: '#2d3d54';
+            --bg-primary: #0a192f;
+            --bg-secondary: #112240;
+            --bg-tertiary: #1d2d44;
+            --text-primary: #ccd6f6;
+            --text-secondary: #a8b2d1;
+            --text-muted: #8892b0;
+            --border-primary: #1d2d44;
+            --border-secondary: #2d3d54;
         }
-        * { scroll-behavior: smooth; }
-        html { scroll-padding-top: 80px; }
-        body { font-family: 'Space Grotesk', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); transition: background-color 0.3s ease, color 0.3s ease; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
-        ::-webkit-scrollbar-thumb { background: var(--border-primary); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--teal-400); }
-        .gradient-text { background: linear-gradient(90deg, var(--teal-400), #a855f7, var(--teal-400)); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: gradient 3s ease infinite; }
-        @keyframes gradient { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-        .prose { max-width: none; }
-        .prose h2 { font-size: 1.875rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; color: var(--text-primary); border-bottom: 1px solid var(--border-primary); padding-bottom: 0.5rem; }
-        .prose h3 { font-size: 1.5rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.75rem; color: var(--text-primary); }
-        .prose p { margin-bottom: 1.25rem; line-height: 1.8; color: var(--text-secondary); }
-        .prose code { background: var(--bg-tertiary); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875em; color: var(--teal-400); }
-        .prose pre { background: var(--bg-tertiary); border: 1px solid var(--border-primary); border-radius: 0.75rem; padding: 1.5rem; overflow-x: auto; margin: 1.5rem 0; }
-        .prose pre code { background: none; padding: 0; color: var(--text-primary); font-size: 0.875rem; line-height: 1.7; }
-        .prose ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 1.25rem; }
-        .prose ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 1.25rem; }
-        .prose li { margin-bottom: 0.5rem; color: var(--text-secondary); line-height: 1.7; }
-        .prose a { color: var(--teal-400); text-decoration: underline; text-underline-offset: 2px; }
-        .prose blockquote { border-left: 3px solid var(--teal-400); padding-left: 1rem; margin: 1.5rem 0; color: var(--text-muted); font-style: italic; }
-        .prose img { border-radius: 0.75rem; margin: 1.5rem 0; border: 1px solid var(--border-primary); }
-        .prose table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; }
-        .prose th, .prose td { border: 1px solid var(--border-primary); padding: 0.75rem; text-align: left; }
-        .prose th { background: var(--bg-tertiary); font-weight: 600; }
-        .theme-toggle { transition: all 0.3s ease; }
-        .theme-toggle:hover { background: var(--bg-tertiary); }
-        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
-        :focus-visible { outline: 2px solid var(--teal-400); outline-offset: 2px; }
-        ::selection { background: rgba(100, 255, 218, 0.3); color: var(--navy-950); }
-        [data-theme="light"] ::selection { background: rgba(0, 191, 165, 0.3); color: var(--light-950); }
-        @media print { nav, footer, .theme-toggle, .back-link { display: none !important; } body { background: white !important; color: black !important; } a { text-decoration: none; color: black !important; } }
+
+        * {
+            scroll-behavior: smooth;
+        }
+
+        html {
+            scroll-padding-top: 80px;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-primary);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--teal-400);
+        }
+
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(90deg, var(--teal-400), #a855f7, var(--teal-400));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 3s ease infinite;
+        }
+
+        /* Glow effects */
+        .glow-teal {
+            box-shadow: 0 0 20px rgba(100, 255, 218, 0.15), 0 0 40px rgba(100, 255, 218, 0.1);
+        }
+
+        .glow-teal:hover {
+            box-shadow: 0 0 30px rgba(100, 255, 218, 0.3), 0 0 60px rgba(100, 255, 218, 0.15);
+        }
+
+        /* Card hover effects */
+        .project-card, .skill-card, .exp-card, .blog-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .project-card:hover, .skill-card:hover, .exp-card:hover, .blog-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--teal-400);
+        }
+
+        /* Line clamp utilities */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden.
+        }
+
+        /* Background pattern - dark mode */
+        [data-theme="dark"] .bg-grid {
+            background-image: 
+                linear-gradient(rgba(100, 255, 218, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 255, 218, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        [data-theme="dark"] .bg-radial {
+            background: radial-gradient(ellipse at 50% 0%, rgba(100, 255, 218, 0.08) 0%, transparent 70%),
+                        radial-gradient(ellipse at 100% 100%, rgba(168, 85, 247, 0.06) 0%, transparent 50%);
+        }
+
+        /* Background pattern - light mode */
+        [data-theme="light"] .bg-grid {
+            background-image: 
+                linear-gradient(rgba(0, 191, 165, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 191, 165, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        [data-theme="light"] .bg-radial {
+            background: radial-gradient(ellipse at 50% 0%, rgba(0, 191, 165, 0.06) 0%, transparent 70%),
+                        radial-gradient(ellipse at 100% 100%, rgba(168, 85, 247, 0.04) 0%, transparent 50%);
+        }
+
+        /* Nav link hover */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--teal-400);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Skill tag animation */
+        .skill-tag {
+            transition: all 0.3s ease;
+        }
+        .skill-tag:hover {
+            background: rgba(100, 255, 218, 0.2);
+            border-color: var(--teal-400);
+            color: var(--teal-400);
+            transform: scale(1.05);
+        }
+
+        [data-theme="light"] .skill-tag:hover {
+            background: rgba(0, 191, 165, 0.15);
+            border-color: var(--teal-600);
+            color: var(--teal-600);
+        }
+
+        /* Timeline styles */
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--teal-400), #a855f7);
+        }
+
+        .timeline-dot {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Profile image */
+        .profile-img {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .profile-img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 30px rgba(100, 255, 218, 0.2);
+        }
+
+        /* Blog card */
+        .blog-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus visible */
+        :focus-visible {
+            outline: 2px solid var(--teal-400);
+            outline-offset: 2px;
+        }
+
+        /* Selection */
+        ::selection {
+            background: rgba(100, 255, 218, 0.3);
+            color: var(--navy-950);
+        }
+
+        [data-theme="light"] ::selection {
+            background: rgba(0, 191, 165, 0.3);
+            color: var(--light-950);
+        }
+
+        /* Print styles for resume */
+        @media print {
+            nav, footer, .theme-toggle, #blog, #contact { display: none !important; }
+            body { background: white !important; color: black !important; }
+            section { page-break-inside: avoid; }
+            a { text-decoration: none; color: black !important; }
+        }
+
+        /* Theme-aware utility classes */
+        .text-primary { color: var(--text-primary) !important; }
+        .text-secondary { color: var(--text-secondary) !important; }
+        .text-muted { color: var(--text-muted) !important; }
+        .text-accent { color: var(--teal-400) !important; }
+        .text-white { color: var(--text-primary) !important; }
+        .bg-primary { background-color: var(--bg-primary) !important; }
+        .bg-secondary { background-color: var(--bg-secondary) !important; }
+        .bg-tertiary { background-color: var(--bg-tertiary) !important; }
+        .border-primary { border-color: var(--border-primary) !important; }
+        .border-secondary { border-color: var(--border-secondary) !important; }
+        .hover-text-accent:hover { color: var(--teal-400) !important; }
+        .hover-bg-tertiary:hover { background-color: var(--bg-tertiary) !important; }
     </style>
 </head>
 <body class="min-h-screen" style="background: var(--bg-primary);">
     <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-all duration-300" style="background: var(--bg-primary) !important; border-color: var(--border-primary) !important;">
         <div class="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="../index.html" class="font-mono text-teal-400 font-semibold text-lg tracking-wider hover:text-teal-300 transition-colors flex items-center space-x-2">
+            <a href="../index.html" class="font-mono text-accent font-semibold text-lg tracking-wider hover-text-accent transition-colors flex items-center space-x-2">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                <span>NITESH<span class="text-slate-400">.K</span></span>
+                <span>NITESH<span class="text-muted">.K</span></span>
             </a>
             <button id="theme-toggle" class="theme-toggle p-2 rounded-lg flex items-center justify-center" aria-label="Toggle theme" style="background: var(--bg-secondary); border: 1px solid var(--border-primary); color: var(--text-primary);">
                 <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -101,15 +326,15 @@
                     <span class="px-2 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-400 font-medium rounded-full" style="background: rgba(249, 115, 22, 0.1) !important; border-color: rgba(249, 115, 22, 0.3) !important;">3D Vision</span>
                     <span class="px-2 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-400 font-medium rounded-full" style="background: rgba(168, 85, 247, 0.1) !important; border-color: rgba(168, 85, 247, 0.3) !important;">Depth Estimation</span>
                     <span class="px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 font-medium rounded-full" style="background: rgba(6, 182, 212, 0.1) !important; border-color: rgba(6, 182, 212, 0.3) !important;">Stereo Vision</span>
-                    <span class="px-2 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-400 font-medium rounded-full" style="background: rgba(100, 255, 218, 0.1) !important; border-color: rgba(100, 255, 218, 0.3) !important;">Benchmarks</span>
+                    <span class="px-2 py-1 bg-teal-500/10 border border-teal-500/30 text-accent font-medium rounded-full" style="background: rgba(100, 255, 218, 0.1) !important; border-color: rgba(100, 255, 218, 0.3) !important;">Benchmarks</span>
                 </div>
                 <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-6 gradient-text">Stereo vs Monocular Depth Estimation: Benchmarking on Underwater and Aerial Imagery</h1>
-                <div class="flex flex-wrap items-center gap-6 text-sm text-slate-400" style="color: var(--text-muted) !important;">
+                <div class="flex flex-wrap items-center gap-6 text-sm text-muted" >
                     <time datetime="2026-08-20">August 20, 2026</time>
                     <span>•</span>
                     <span class="font-mono">14 min read</span>
                     <span>•</span>
-                    <a href="../index.html#blog" class="hover:text-teal-400 transition-colors">← Back to Blog</a>
+                    <a href="../index.html#blog" class="hover:text-accent transition-colors">← Back to Blog</a>
                 </div>
             </header>
 
@@ -376,9 +601,9 @@ class DepthFusionNet(nn.Module):
 
                 <hr class="my-12" style="border-color: var(--border-primary);">
 
-                <div class="bg-navy-800/50 border border-navy-700 rounded-xl p-6" style="background: var(--bg-secondary) !important; border-color: var(--border-primary) !important;">
-                    <h3 class="text-lg font-bold text-white mb-3">About the Author</h3>
-                    <p class="text-slate-300" style="color: var(--text-secondary) !important;">
+                <div class="bg-secondary border border-primary rounded-xl p-6" style="background: var(--bg-secondary) !important; border-color: var(--border-primary) !important;">
+                    <h3 class="text-lg font-bold text-primary mb-3">About the Author</h3>
+                    <p class="text-secondary" >
                         Nitesh Kumar is an Applied AI Engineer at iHub-Data, IIIT Hyderabad. He previously worked as JRF at IIT Guwahati on underwater stereo depth estimation, presenting at CODE-AI 2024. Connect on <a href="https://linkedin.com/in/niteshdiat" target="_blank" rel="noopener noreferrer">LinkedIn</a> or <a href="https://github.com/nit0511" target="_blank" rel="noopener noreferrer">GitHub</a>.
                     </p>
                 </div>
@@ -387,8 +612,8 @@ class DepthFusionNet(nn.Module):
     </article>
 
     <footer class="py-8 px-6 border-t" style="border-color: var(--border-primary) !important; background: var(--bg-primary) !important;">
-        <div class="max-w-4xl mx-auto text-center text-sm text-slate-500" style="color: var(--text-muted) !important;">
-            Built with <span class="text-teal-400">♥</span> by Nitesh Kumar • <a href="../index.html" class="hover:text-teal-400 transition-colors">Back to Portfolio</a>
+        <div class="max-w-4xl mx-auto text-center text-sm text-muted" >
+            Built with <span class="text-accent">♥</span> by Nitesh Kumar • <a href="../index.html" class="hover:text-accent transition-colors">Back to Portfolio</a>
         </div>
     </footer>
 
