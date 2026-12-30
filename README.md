@@ -5,31 +5,43 @@ A sophisticated, clean, and recruiter-friendly portfolio website showcasing my w
 ## 🌐 Live Demo
 **Website:** [https://nit0511.github.io](https://nit0511.github.io)
 
-## 📋 Features
+## ✨ Features
 
-- **Modern Design**: Clean, sophisticated dark theme with teal accent colors
-- **Fully Responsive**: Works beautifully on desktop, tablet, and mobile
-- **Smooth Animations**: Scroll-triggered animations and hover effects
-- **Recruiter-Focused**: Clear sections for experience, projects, skills, and contact
-- **Performance Optimized**: Lightweight, fast-loading static site
-- **Accessible**: Semantic HTML, proper contrast ratios, keyboard navigation
+- **Modern Dark/Light Theme** - Elegant navy/teal dark mode with clean light mode toggle
+- **Fully Responsive** - Works beautifully on desktop, tablet, and mobile
+- **Smooth Animations** - Scroll-triggered reveals, hover effects, staggered grid animations
+- **Recruiter-Focused** - Clear sections for experience, projects, skills, blog, and contact
+- **Profile Photo** - Professional profile card with fallback placeholder
+- **Resume Download** - One-click PDF resume download
+- **Technical Blog** - 6 articles on Agentic AI, Computer Vision, MLOps, Edge Deployment
+- **Analytics Ready** - Privacy-friendly Plausible Analytics integration
+- **Performance Optimized** - Lightweight, fast-loading static site
+- **Accessible** - Semantic HTML, proper contrast ratios, keyboard navigation
+- **Print-Friendly** - Clean print stylesheet for resume printing
 
 ## 🛠️ Tech Stack
 
 - **HTML5** - Semantic markup
 - **Tailwind CSS** - Utility-first styling (via CDN)
-- **Vanilla JavaScript** - Intersection Observer for scroll animations
+- **Vanilla JavaScript** - Theme toggle, Intersection Observer animations, blog rendering
 - **Space Grotesk & JetBrains Mono** - Modern typography from Google Fonts
+- **Plausible Analytics** - Privacy-friendly analytics (no cookies)
 - **GitHub Pages** - Free hosting
 
 ## 📁 Project Structure
 
 ```
 nitesh.github.io/
-├── index.html          # Main portfolio page
-├── README.md           # This file
-├── .nojekyll           # Disables Jekyll processing on GitHub Pages
-└── assets/             # (Optional) Images, PDFs, etc.
+├── index.html              # Main portfolio page
+├── 404.html                # Custom 404 page
+├── .nojekyll               # Disables Jekyll processing on GitHub Pages
+├── .gitignore              # Excludes virtual environments
+├── README.md               # This file
+├── assets/
+│   ├── favicon.svg         # Site favicon
+│   ├── profile.svg         # Profile placeholder image
+│   └── Nitesh_Kumar_Resume.pdf  # Downloadable resume
+└── (other files...)
 ```
 
 ## 🚀 Deployment
@@ -69,29 +81,53 @@ colors: {
 
 ### Content
 Update the following sections in `index.html`:
-- **Hero**: Name, title, summary
-- **About**: Professional journey, highlights
+- **Hero**: Name, title, summary, profile photo
+- **About**: Professional journey, highlights, competency bars
 - **Experience**: Work history with achievements
 - **Projects**: Featured projects with tech stacks
-- **Skills**: Technical competencies by category
+- **Skills**: Categorized technical skills
+- **Blog**: Technical articles (edit `blogPosts` array in JavaScript)
 - **Education**: Degrees, certifications, publications
 - **Contact**: Email, LinkedIn, GitHub, phone
 
-### Adding Images
-Place images in `assets/images/` and reference them:
-```html
-<img src="assets/images/project-screenshot.png" alt="Project screenshot" class="w-full h-auto rounded-xl">
+### Adding Your Profile Photo
+Replace `assets/profile.svg` with your actual photo:
+- Recommended: 400x400px, JPG/PNG/WebP
+- Rename to `profile.jpg` or update the `src` in HTML
+
+### Adding Blog Posts
+Edit the `blogPosts` array in the JavaScript section at the bottom of `index.html`:
+```javascript
+const blogPosts = [
+    {
+        title: "Your Article Title",
+        excerpt: "Brief description...",
+        date: "Jan 2027",
+        tags: ["Tag1", "Tag2", "Tag3"],
+        readTime: "10 min",
+        link: "#", // or actual URL
+        featured: false
+    },
+    // ... more posts
+];
 ```
+
+### Analytics
+The site includes Plausible Analytics. To use your own domain:
+1. Sign up at [plausible.io](https://plausible.io)
+2. Replace `data-domain="nit0511.github.io"` with your domain
+3. Or remove the script tag to disable
 
 ## 📱 Sections
 
-1. **Hero** - Introduction with current focus areas
-2. **About** - Professional journey & core competencies
+1. **Hero** - Introduction with current focus areas, CTA buttons, resume download
+2. **About** - Professional journey, profile photo, highlights, competency bars
 3. **Experience** - Timeline of roles with key achievements
 4. **Projects** - 6 featured projects with tech tags
-5. **Skills** - Categorized technical skills with proficiency bars
-6. **Education** - Degrees, certifications, publications
-7. **Contact** - Multiple ways to connect
+5. **Skills** - Categorized technical skills with proficiency indicators
+6. **Blog** - Technical articles with tags and read times
+7. **Education** - Degrees, certifications, publications
+8. **Contact** - Multiple ways to connect + availability badges
 
 ## 🔧 Local Development
 
